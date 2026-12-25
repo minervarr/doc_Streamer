@@ -7,7 +7,7 @@ below still uses the OLD paths of the monolith `streamer`; translate them with t
 |----------------------------------------------|--------------|
 | `CMakeLists.txt`, `src/`, `gui/` (incl. `gui/tools/capture`), `android/`, `assets/icons`, `packaging/` (except `packaging/windows/README.md`), `scripts/`, `build.bat`, `build_msvc.ps1`, `LICENSE`, `VERSION`, `.gitignore`, `.gitattributes` | `src_Streamer/` (same relative paths) |
 | `third_party/curl`, `third_party/taglib` (third-party submodules), `assets/fonts` (data submodule `fonts`) | `src_Streamer/` (same paths, unchanged submodules) |
-| `first_party/KawusapiCC` (Nerio's own library, kept as a submodule, NOT split here) | `src_Streamer/first_party/KawusapiCC` (same path, same submodule) |
+| `first_party/KawusapiCC` (Nerio's own library, submodule of the old repo `https://github.com/minervarr/KawusapiCC`) | `src_Streamer/first_party/KawusapiCC` (same path; the submodule now points to `https://github.com/minervarr/src_KawusapiCC.git`, which only keeps `core/`, `platform/`, `scripts/` and `engine/archive_engine`; its tests and README live in `test_KawusapiCC` / `doc_KawusapiCC`) |
 | shared libraries `../Vk_Canvas_Lb_LAW`, `../vulkan_font_engine`, `../vk_compute` | siblings `../src_VkCanvasLbLaw`, `../src_VulkanFontEngine`, `../src_VkCompute` (CMake variables `VK_CANVAS_DIR`, `FONT_ENGINE_DIR`, `VKC_DIR` still override; `android/app/build.gradle` points to `../../../src_VkCanvasLbLaw`) |
 | `gui/CMakeLists.txt` `add_test(streamer_gui_selftest ...)` and `enable_testing()` of the root | `test_Streamer/CMakeLists.txt` (builds everything and registers `streamer_gui_selftest`) |
 | `test_qobuz.py`, `test_wide.cpp`, `test_max.jpg`, `test_org.jpg` (loose files, never registered) | `test_Streamer/legacy/` |
