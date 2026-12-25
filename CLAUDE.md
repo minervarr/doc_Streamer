@@ -5,18 +5,18 @@ below still uses the OLD paths of the monolith `streamer`; translate them with t
 
 | Old path (monolith)                          | New location |
 |----------------------------------------------|--------------|
-| `CMakeLists.txt`, `src/`, `gui/` (incl. `gui/tools/capture`), `android/`, `assets/icons`, `packaging/` (except `packaging/windows/README.md`), `scripts/`, `build.bat`, `build_msvc.ps1`, `LICENSE`, `VERSION`, `.gitignore`, `.gitattributes` | `src_Streamer/` (same relative paths) |
-| `third_party/curl`, `third_party/taglib` (third-party submodules), `assets/fonts` (data submodule `fonts`) | `src_Streamer/` (same paths, unchanged submodules) |
-| `first_party/KawusapiCC` (Nerio's own library, submodule of the old repo `https://github.com/minervarr/KawusapiCC`) | `src_Streamer/first_party/KawusapiCC` (same path; the submodule now points to `https://github.com/minervarr/src_KawusapiCC.git`, which only keeps `core/`, `platform/`, `scripts/` and `engine/archive_engine`; its tests and README live in `test_KawusapiCC` / `doc_KawusapiCC`) |
-| shared libraries `../Vk_Canvas_Lb_LAW`, `../vulkan_font_engine`, `../vk_compute` | siblings `../src_VkCanvasLbLaw`, `../src_VulkanFontEngine`, `../src_VkCompute` (CMake variables `VK_CANVAS_DIR`, `FONT_ENGINE_DIR`, `VKC_DIR` still override; `android/app/build.gradle` points to `../../../src_VkCanvasLbLaw`) |
-| `gui/CMakeLists.txt` `add_test(streamer_gui_selftest ...)` and `enable_testing()` of the root | `test_Streamer/CMakeLists.txt` (builds everything and registers `streamer_gui_selftest`) |
-| `test_qobuz.py`, `test_wide.cpp`, `test_max.jpg`, `test_org.jpg` (loose files, never registered) | `test_Streamer/legacy/` |
-| `README.md`, `CLAUDE.md`, `USAGE_GitWrapper.md`, `git_wrapper`, `doc/manual.{tex,pdf}`, `docs/superpowers/`, `packaging/windows/README.md` | `doc_Streamer/` (`packaging/windows/README.md` keeps that relative path) |
+| `CMakeLists.txt`, `src/`, `gui/` (incl. `gui/tools/capture`), `android/`, `assets/icons`, `packaging/` (except `packaging/windows/README.md`), `scripts/`, `build.bat`, `build_msvc.ps1`, `LICENSE`, `VERSION`, `.gitignore`, `.gitattributes` | `src-streamer/` (same relative paths) |
+| `third_party/curl`, `third_party/taglib` (third-party submodules), `assets/fonts` (data submodule `fonts`) | `src-streamer/` (same paths, unchanged submodules) |
+| `first_party/KawusapiCC` (Nerio's own library, submodule of the old repo `https://github.com/minervarr/KawusapiCC`) | `src-streamer/first_party/KawusapiCC` (same path; the submodule now points to `https://github.com/minervarr/src-kobuzapi-lib.git`, which only keeps `core/`, `platform/`, `scripts/` and `engine/archive_engine`; its tests and README live in `test-kobuzapi-lib` / `doc-kobuzapi-lib`) |
+| shared libraries `../Vk_Canvas_Lb_LAW`, `../vulkan_font_engine`, `../vk_compute` | siblings `../src-vulkan-canvas-engine`, `../src-vulkan-font-engine`, `../src-vulkan-compute-engine` (CMake variables `VK_CANVAS_DIR`, `FONT_ENGINE_DIR`, `VKC_DIR` still override; `android/app/build.gradle` points to `../../../src-vulkan-canvas-engine`) |
+| `gui/CMakeLists.txt` `add_test(streamer_gui_selftest ...)` and `enable_testing()` of the root | `test-streamer/CMakeLists.txt` (builds everything and registers `streamer_gui_selftest`) |
+| `test_qobuz.py`, `test_wide.cpp`, `test_max.jpg`, `test_org.jpg` (loose files, never registered) | `test-streamer/legacy/` |
+| `README.md`, `CLAUDE.md`, `USAGE_GitWrapper.md`, `git_wrapper`, `doc/manual.{tex,pdf}`, `docs/superpowers/`, `packaging/windows/README.md` | `doc-streamer/` (`packaging/windows/README.md` keeps that relative path) |
 | `android/bruno.jks` and the signing passwords that were hard-coded in `android/app/build.gradle` | NOT versioned: `android/app/build.gradle` now reads `android/keystore.properties` (git-ignored; keys `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) |
 
-Build and test (Linux, GUI needs `slangc`): `cmake -S test_Streamer -B build -G Ninja && cmake --build build && ctest --test-dir build`
-(after `git -C src_Streamer submodule update --init --recursive`, which also needs `third_party/taglib/3rdparty/utfcpp`).
-The Android app builds from `src_Streamer/android` (`./gradlew assembleDebug`).
+Build and test (Linux, GUI needs `slangc`): `cmake -S test-streamer -B build -G Ninja && cmake --build build && ctest --test-dir build`
+(after `git -C src-streamer submodule update --init --recursive`, which also needs `third_party/taglib/3rdparty/utfcpp`).
+The Android app builds from `src-streamer/android` (`./gradlew assembleDebug`).
 
 ---
 
