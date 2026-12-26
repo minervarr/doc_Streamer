@@ -1,3 +1,5 @@
+> **UPDATE 2026-12-26 (read first; see `ESTRUCTURA.tex`).** The Android repo no longer lives inside `src_Streamer`: `src_android_Streamer` contains `src_Streamer` as a submodule. `src_Streamer/android`, `packaging/windows`, `first_party/KawusapiCC`, `scripts/`, `src/main.cpp` and `gui/tools/capture` are gone from `src_Streamer`: the Qobuz library is `third_party/src_KobuzapiLib` (flattened: `add_subdirectory(third_party/src_KobuzapiLib)`, no `/core`), the CLI is `test_Streamer/cli/main.cpp`, the capture tool `test_Streamer/tools/capture`, scripts `test_Streamer/scripts/`. Desktop builds go through `test_Streamer` (binaries: `build/streamer`, `build/program/gui/streamer_gui`). The text below keeps the old paths.
+
 # SPLIT LAYOUT (read first)
 
 This project was split into three independent repositories, siblings in one folder. The body of this file

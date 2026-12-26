@@ -1,16 +1,24 @@
-\documentclass{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
 \begin{document}
-\section*{streamer: repository structure}
-Every project has three repositories: source (code and license only), tests and documentation.
-\begin{itemize}
-\item \texttt{src_Streamer}: main source (portable code and the default Linux build);
-\item \texttt{test_Streamer}: tests, examples, prototypes and demonstration applications (not products);
-\item \texttt{doc_Streamer}: documentation.
-\item \texttt{src_android_Streamer}: platform repository, mounted as a git submodule of \texttt{src_Streamer} at \texttt{android} (same path as before, so no build path changed).
-\item \texttt{src_windows_Streamer}: platform repository, mounted as a git submodule of \texttt{src_Streamer} at \texttt{packaging/windows} (same path as before, so no build path changed).
+\section*{Streamer: repository structure (updated 2026-12-26)}
+Siblings in one folder, never nested in each other; dependencies point upward (platform repositories contain the essential one).
+\begin{itemize}[nosep]
+\item \code{src\_Streamer}: essential code only: \code{src/} (\code{streamer\_core}, the backend), \code{gui/} (the Vulkan GUI, shared by desktop and phone), \code{assets/}, \code{CMakeLists.txt}, \code{VERSION}, \code{LICENSE}, \code{ESSENCE.tex}. Submodules: \code{third\_party/src\_KobuzapiLib}, \code{third\_party/curl}, \code{third\_party/taglib}, \code{assets/fonts}. Siblings required (not bundled): \code{src\_VkCanvasLbLaw}, \code{src\_VulkanFontEngine}, \code{src\_VkCompute}.
+\item \code{test\_Streamer}: top-level build of \code{src\_Streamer} and the ctest test \code{streamer\_gui\_selftest}; the developer CLI \code{streamer} (\code{cli/main.cpp}, was \code{src\_Streamer/src/main.cpp}); \code{tools/capture} (headless screenshot tool); \code{scripts/} (Linux and Windows build, Windows packaging); \code{packaging/arch} (Arch package, until a Linux platform repository exists); \code{legacy/}.
+\item \code{doc\_Streamer}: this documentation.
+\item \code{src\_android\_Streamer}: platform repository for the Android app; it contains \code{src\_Streamer} as a submodule at \code{src\_Streamer} (inverted on 2026-12-26: it used to be a submodule \emph{of} \code{src\_Streamer} at \code{android}). Owns Gradle, the Java activity, signing (\code{keystore.properties}, ignored by git), the CA bundle and the top-level CMake that sets \code{STREAMER\_ANDROID\_ASSETS\_DIR}, \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR} and provides \code{ui\_min\_text\_size.gen.h} from a \code{test\_Streamer} desktop build.
+\item \code{src\_windows\_Streamer}: platform repository (Inno Setup script only). Intentionally untouched. It was a submodule of \code{src\_Streamer} at \code{packaging/windows}; that submodule was removed (platform repositories are never inside the essential one). When Windows is resumed it must contain \code{src\_Streamer} as a submodule.
 \end{itemize}
-To build a platform, initialise its submodule (\texttt{git submodule update --init <path>}) and build from that folder; a clone without submodules contains no code of other platforms.
-\paragraph{Windows status.} The author dropped Windows for now (2026-12-26). The \texttt{src_windows_*} repositories and folders stay as an \textbf{incomplete structure}: nothing there is built, tested or maintained, and nothing was deleted. Do not treat it as supported.
+\section*{Build}
+Desktop: \code{cmake -S test\_Streamer -B build -G Ninja \&\& cmake --build build \&\& ctest --test-dir build} (after \code{git submodule update --init --recursive} in \code{src\_Streamer}; GUI needs \code{slangc}). Or \code{test\_Streamer/scripts/linux/build.sh}. Outputs: \code{build/streamer} (CLI), \code{build/program/gui/streamer\_gui}. Android: Gradle from \code{src\_android\_Streamer} (after a desktop Debug build so that the generated text-size header exists).
+\section*{Decisions of 2026-12-26 (with undo)}
+\begin{itemize}[nosep]
+\item CLI versus GUI: the product is the shared GUI; the 819-line command-line program is a developer tool and moved to \code{test\_Streamer/cli}. Undo: move it back and restore the \code{streamer} target in \code{src\_Streamer/CMakeLists.txt}.
+\item \code{first\_party/KawusapiCC} (alias, old layout with \code{core/}) replaced by \code{third\_party/src\_KobuzapiLib} at the flattened \code{main}.
+\item \code{.cxx}/\code{build} caches of the Android project were never tracked and are ignored; the old nested checkout \code{src\_Streamer/android} (clean, contained in \code{origin/main}) was deleted with its caches.
+\item The Arch \code{PKGBUILD} now clones \code{src\_Streamer} and \code{test\_Streamer} side by side and configures \code{test\_Streamer} (untested: makepkg needs a working \code{src\_VkCanvasLbLaw}).
+\end{itemize}
+\paragraph{Windows status.} Dropped for now (2026-12-26): incomplete structure, nothing built or maintained there.
 \end{document}
