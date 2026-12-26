@@ -1,0 +1,375 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{git\_wrapper --- Manual}\label{git_wrapper--manual}
+
+A small command-line tool that wraps \texttt{git\ commit} and \texttt{git\ push} so two mistakes
+can\textquotesingle t happen again:
+
+\begin{itemize}
+\tightlist
+\item
+  a commit ever showing a contributor other than \textbf{nava \href{mailto:nava@noreply.com}{\nolinkurl{nava@noreply.com}}}
+  (no \texttt{Co-Authored-By:} trailers, no stray author/committer identity), and
+\item
+  pushing a repository with submodules in the wrong order (parent before its
+  submodules), which breaks fresh clones.
+\end{itemize}
+
+You drive it with three verbs: \texttt{commit}, \texttt{push}, \texttt{save}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Build}\label{1-build}
+
+From the tool\textquotesingle s folder:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{cd}\NormalTok{ C:\textbackslash{}Users\textbackslash{}incxiuefb\textbackslash{}Documents\textbackslash{}Files\textbackslash{}clone\textbackslash{}git\_wrapper}
+\NormalTok{Build.bat}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{Build.bat} runs \texttt{build\_msvc.ps1} (vswhere → vcvars64 → Ninja → cl) and produces:
+
+\begin{verbatim}
+git_wrapper\build\git_wrapper.exe
+\end{verbatim}
+
+Requirements: Visual Studio Build Tools with the \textbf{Desktop development with C++}
+workload, Ninja at \texttt{C:\textbackslash{}PPProgam\textbackslash{}ninja\_win\textbackslash{}bin\textbackslash{}ninja.exe}, and \texttt{git} on \texttt{PATH}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Install (put it on PATH)}\label{2-install-put-it-on-path}
+
+So you can type \texttt{git\_wrapper} from any repository, add its build folder to PATH
+\textbf{once}:
+
+\begin{itemize}
+\tightlist
+\item
+  Press Start, type "Edit the system environment variables" → \emph{Environment
+  Variables\ldots{}}
+\item
+  Under \emph{User variables} select \textbf{Path} → \emph{Edit} → \emph{New}, paste:
+
+\begin{verbatim}
+C:\Users\incxiuefb\Documents\Files\clone\git_wrapper\build
+\end{verbatim}
+\item
+  OK out of all dialogs, then open a \textbf{new} terminal.
+\end{itemize}
+
+Verify:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper help}
+\end{Highlighting}
+\end{Shaded}
+
+(Alternatively, just copy \texttt{build\textbackslash{}git\_wrapper.exe} into a folder that is already
+on PATH.)
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. Commands}\label{3-commands}
+
+Run these from \textbf{inside} the repository you want to act on (any subfolder is
+fine).
+
+\subsubsection{\texorpdfstring{\texttt{commit} --- stage everything and commit as nava}{commit --- stage everything and commit as nava}}\label{commit--stage-everything-and-commit-as-nava}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper commit }\StringTok{"Short summary of the change"}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  Runs \texttt{git\ add\ -A} first, then commits.
+\item
+  Author \textbf{and} committer are forced to \texttt{nava\ \textless{}nava@noreply.com\textgreater{}}, whatever the
+  repo/global git config says.
+\item
+  The message is cleaned: any \texttt{Co-Authored-By:} line, "Generated with \ldots{} Claude"
+  line, or 🤖 line is removed. The rest of your text is kept verbatim.
+\item
+  If there is nothing to commit, it says so and exits 0 (no error).
+\end{itemize}
+
+\subsubsection{\texorpdfstring{\texttt{push} --- submodules first, then the parent}{push --- submodules first, then the parent}}\label{push--submodules-first-then-the-parent}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper push}
+\NormalTok{git\_wrapper push {-}}\AttributeTok{{-}force}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item
+  Pushes each \textbf{submodule that has unpushed commits} to its \texttt{origin} first,
+  then the parent repo --- the safe order.
+\item
+  Skips submodules that are pinned/detached (third-party dependencies) or already
+  up to date.
+\item
+  Uses \texttt{git\ push\ -u\ origin\ \textless{}current-branch\textgreater{}}, so the first push also sets the
+  upstream.
+\item
+  \texttt{-\/-force} (or \texttt{-f}) uses \texttt{-\/-force-with-lease} --- the safe force that refuses to
+  overwrite remote commits you haven\textquotesingle t fetched. You need this after rewriting
+  history (see §5).
+\item
+  If a submodule push fails, it stops \textbf{before} touching the parent.
+\item
+  It refuses to push if an un-pushed commit still carries a \texttt{Co-Authored-By}
+  trailer (e.g. one made with plain \texttt{git}), telling you to fix it first.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{\texttt{save} --- commit then push in one step}{save --- commit then push in one step}}\label{save--commit-then-push-in-one-step}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper save }\StringTok{"Short summary of the change"}
+\NormalTok{git\_wrapper save }\StringTok{"Summary"}\NormalTok{ {-}}\AttributeTok{{-}force}
+\end{Highlighting}
+\end{Shaded}
+
+Equivalent to \texttt{commit} followed by \texttt{push}. If the commit step fails, it does not
+push.
+
+\subsubsection{\texorpdfstring{\texttt{help}}{help}}\label{help}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper help}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4. Everyday workflow}\label{4-everyday-workflow}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{:: hack on code ...}
+\NormalTok{git\_wrapper save }\StringTok{"Add Windows resize handling"}
+\end{Highlighting}
+\end{Shaded}
+
+That stages everything, commits as nava (clean message), and pushes --- submodules
+first if any changed. That\textquotesingle s the whole loop.
+
+If you\textquotesingle d rather review before pushing:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper commit }\StringTok{"Add Windows resize handling"}
+\NormalTok{git status          :: or \textasciigrave{}git log }\AttributeTok{{-}1}\NormalTok{\textasciigrave{}, \textasciigrave{}git show\textasciigrave{}}
+\NormalTok{git\_wrapper push}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{5. Pushing after a history rewrite}\label{5-pushing-after-a-history-rewrite}
+
+If history was rewritten (as it was to remove co-authors), the remote still has
+the old commits, so a normal push is rejected. Use force --- the wrapper still
+pushes the submodule first:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{git\_wrapper push {-}}\AttributeTok{{-}force}
+\end{Highlighting}
+\end{Shaded}
+
+This runs \texttt{-\/-force-with-lease} in the submodule, then the parent. Push order and
+safety are handled for you; you don\textquotesingle t push the two repos by hand.
+
+\begin{quote}
+Local backup branches (e.g. \texttt{backup-before-trailer-strip}) are \textbf{not} pushed ---
+\texttt{push} only sends the current branch to \texttt{origin}. They stay local until you
+delete them.
+\end{quote}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. Exit codes}\label{6-exit-codes}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Code & Meaning \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & Success (including "nothing to commit"). \\
+1 & A git operation failed, or a repo is in detached HEAD and can\textquotesingle t be pushed. \\
+2 & Usage error (no command, unknown command, or missing commit message). \\
+3 & Push aborted: an un-pushed commit carries a \texttt{Co-Authored-By} trailer. \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{7. Troubleshooting}\label{7-troubleshooting}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{"detached HEAD --- check out a branch to push"} --- the repo (or a submodule
+  you own) isn\textquotesingle t on a branch. Run \texttt{git\ switch\ main} (or the right branch) and
+  retry. Third-party submodules are pinned/detached on purpose and are skipped
+  automatically.
+\item
+  \textbf{"has un-pushed commits with a Co-Authored-By trailer"} --- a commit was made
+  outside this wrapper and still credits someone else. Rewrite that commit (only
+  nava may appear), then push again.
+\item
+  \textbf{force-with-lease rejected} --- the remote moved since you last fetched. Run
+  \texttt{git\ fetch}, confirm you still want to overwrite, and retry.
+\item
+  \textbf{submodule push fails with no \texttt{origin}} --- give the submodule a remote
+  (\texttt{git\ -C\ \textless{}path\textgreater{}\ remote\ add\ origin\ \textless{}url\textgreater{}}), or if it\textquotesingle s a third-party dep you
+  don\textquotesingle t own, you shouldn\textquotesingle t be pushing it (it should be pinned/detached).
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{8. Changing the identity}\label{8-changing-the-identity}
+
+The forced name/email are the two constants at the top of \texttt{main.cc}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AttributeTok{static} \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ kName  }\OperatorTok{=} \StringTok{"nava"}\OperatorTok{;}
+\AttributeTok{static} \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ kEmail }\OperatorTok{=} \StringTok{"nava@noreply.com"}\OperatorTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+Edit them, then rebuild with \texttt{Build.bat}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{9. Why a temp file for the message}\label{9-why-a-temp-file-for-the-message}
+
+Windows\textquotesingle{} program-spawn layer does not quote arguments, so a commit message with
+spaces or characters like \texttt{\&}, \texttt{\%}, or quotes would be mangled if passed on the
+command line. The wrapper writes the (sanitized) message to a temporary file and
+uses \texttt{git\ commit\ -F}, so any message text is safe.
+
+\end{document}

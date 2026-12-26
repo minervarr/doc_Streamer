@@ -1,0 +1,351 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{quote}
+\textbf{UPDATE 2026-12-26 (read first; see \texttt{ESTRUCTURA.tex}).} The Android repo no longer lives inside \texttt{src\_Streamer}: \texttt{src\_android\_Streamer} contains \texttt{src\_Streamer} as a submodule. \texttt{src\_Streamer/android}, \texttt{packaging/windows}, \texttt{first\_party/KawusapiCC}, \texttt{scripts/}, \texttt{src/main.cpp} and \texttt{gui/tools/capture} are gone from \texttt{src\_Streamer}: the Qobuz library is \texttt{third\_party/src\_KobuzapiLib} (flattened: \texttt{add\_subdirectory(third\_party/src\_KobuzapiLib)}, no \texttt{/core}), the CLI is \texttt{test\_Streamer/cli/main.cpp}, the capture tool \texttt{test\_Streamer/tools/capture}, scripts \texttt{test\_Streamer/scripts/}. Desktop builds go through \texttt{test\_Streamer} (binaries: \texttt{build/streamer}, \texttt{build/program/gui/streamer\_gui}). The text below keeps the old paths.
+\end{quote}
+
+\section{SPLIT LAYOUT (read first)}\label{split-layout-read-first}
+
+This project was split into three independent repositories, siblings in one folder. The body of this file
+below still uses the OLD paths of the monolith \texttt{streamer}; translate them with this table.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Old path (monolith) & New location \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{CMakeLists.txt}, \texttt{src/}, \texttt{gui/} (incl. \texttt{gui/tools/capture}), \texttt{android/}, \texttt{assets/icons}, \texttt{packaging/} (except \texttt{packaging/windows/README.md}), \texttt{scripts/}, \texttt{build.bat}, \texttt{build\_msvc.ps1}, \texttt{LICENSE}, \texttt{VERSION}, \texttt{.gitignore}, \texttt{.gitattributes} & \texttt{src\_Streamer/} (same relative paths) \\
+\texttt{third\_party/curl}, \texttt{third\_party/taglib} (third-party submodules), \texttt{assets/fonts} (data submodule \texttt{fonts}) & \texttt{src\_Streamer/} (same paths, unchanged submodules) \\
+\texttt{first\_party/KawusapiCC} (Nerio\textquotesingle s own library, submodule of the old repo \texttt{https://github.com/minervarr/KawusapiCC}) & \texttt{src\_Streamer/first\_party/KawusapiCC} (same path; the submodule now points to \texttt{https://github.com/minervarr/src\_KobuzapiLib.git}, which only keeps \texttt{core/}, \texttt{platform/}, \texttt{scripts/} and \texttt{engine/archive\_engine}; its tests and README live in \texttt{test\_KobuzapiLib} / \texttt{doc\_KobuzapiLib}) \\
+shared libraries \texttt{../Vk\_Canvas\_Lb\_LAW}, \texttt{../vulkan\_font\_engine} & submodule \texttt{src\_Streamer/third\_party/src\_VkCanvasLbLaw} (nests \texttt{src\_VulkanFontEngine}); window glue via \texttt{STREAMER\_GLUE\_\textless{}PLATFORM\textgreater{}\_DIR} (test\_ sets Linux to \texttt{test\_VkCanvasLbLaw/glue/linux}; \texttt{src\_android\_Streamer/glue/android} is the Android copy); \texttt{vk\_compute} is unused \\
+\texttt{gui/CMakeLists.txt} \texttt{add\_test(streamer\_gui\_selftest\ ...)} and \texttt{enable\_testing()} of the root & \texttt{test\_Streamer/CMakeLists.txt} (builds everything and registers \texttt{streamer\_gui\_selftest}) \\
+\texttt{test\_qobuz.py}, \texttt{test\_wide.cpp}, \texttt{test\_max.jpg}, \texttt{test\_org.jpg} (loose files, never registered) & \texttt{test\_Streamer/legacy/} \\
+\texttt{README.md}, \texttt{CLAUDE.md}, \texttt{USAGE\_GitWrapper.md}, \texttt{git\_wrapper}, \texttt{doc/manual.\{tex,pdf\}}, \texttt{docs/superpowers/}, \texttt{packaging/windows/README.md} & \texttt{doc\_Streamer/} (\texttt{packaging/windows/README.md} keeps that relative path) \\
+\texttt{android/bruno.jks} and the signing passwords that were hard-coded in \texttt{android/app/build.gradle} & NOT versioned: \texttt{android/app/build.gradle} now reads \texttt{android/keystore.properties} (git-ignored; keys \texttt{storeFile}, \texttt{storePassword}, \texttt{keyAlias}, \texttt{keyPassword}) \\
+\end{longtable}
+}
+
+Build and test (Linux, GUI needs \texttt{slangc}): \texttt{cmake\ -S\ test\_Streamer\ -B\ build\ -G\ Ninja\ \&\&\ cmake\ -\/-build\ build\ \&\&\ ctest\ -\/-test-dir\ build}
+(after \texttt{git\ -C\ src\_Streamer\ submodule\ update\ -\/-init\ -\/-recursive}, which also needs \texttt{third\_party/taglib/3rdparty/utfcpp}).
+The Android app builds from \texttt{src\_Streamer/android} (\texttt{./gradlew\ assembleDebug}).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{CLAUDE.md}\label{claudemd}
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+\subsection{Commands}\label{commands}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Linux: the build script. Interactive on a TTY (microarch target, then build}
+\CommentTok{\# type); a mode flag or a non{-}TTY stdin goes straight to Release/Universal.}
+\ExtensionTok{scripts/linux/build.sh}\NormalTok{ [{-}{-}debug}\KeywordTok{|}\ExtensionTok{{-}{-}release}\KeywordTok{|}\ExtensionTok{{-}{-}share}\KeywordTok{|}\ExtensionTok{{-}{-}packages]} \PreprocessorTok{[{-}{-}}\SpecialStringTok{clean}\PreprocessorTok{]} \PreprocessorTok{[{-}{-}}\SpecialStringTok{no}\PreprocessorTok{{-}}\SpecialStringTok{gui}\PreprocessorTok{]}\NormalTok{ [cmake args...]}
+\ExtensionTok{./build/linux/streamer} \OperatorTok{\textless{}}\NormalTok{subcommand}\OperatorTok{\textgreater{}}          \CommentTok{\# {-}{-}debug {-}\textgreater{} build/linux\_debug/}
+
+\CommentTok{\# Or by hand (equivalent to {-}{-}release with no arch tuning)}
+\FunctionTok{cmake} \AttributeTok{{-}B}\NormalTok{ build }\AttributeTok{{-}G}\NormalTok{ Ninja }\AttributeTok{{-}DCMAKE\_BUILD\_TYPE}\OperatorTok{=}\NormalTok{Release}
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build}
+\ExtensionTok{./build/streamer} \OperatorTok{\textless{}}\NormalTok{subcommand}\OperatorTok{\textgreater{}}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{Seeing the GUI without a display}\label{seeing-the-gui-without-a-display}
+
+The GUI is skipped unless \texttt{slangc} is on \texttt{PATH}. On this machine it lives outside it:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{scripts/linux/build.sh} \AttributeTok{{-}{-}debug} \AttributeTok{{-}DSTREAMER\_GUI}\OperatorTok{=}\NormalTok{ON }\AttributeTok{{-}DVCE\_SLANGC}\OperatorTok{=}\NormalTok{/opt/shader{-}slang/bin/slangc}
+\end{Highlighting}
+\end{Shaded}
+
+That also builds \textbf{\texttt{streamer\_gui\_capture}} (Debug-only, gated in \texttt{gui/CMakeLists.txt}),
+which renders the app\textquotesingle s real screens off-screen through \texttt{VK\_EXT\_headless\_surface} and
+writes PNGs --- no compositor, no window, no display needed. It is the way to actually
+\emph{look at} a UI change rather than infer it from the code:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{build/linux\_debug/gui/streamer\_gui\_capture} \AttributeTok{{-}{-}frame}\NormalTok{ 1920x1080 }\AttributeTok{{-}{-}out}\NormalTok{ shots }\DataTypeTok{\textbackslash{}}
+    \AttributeTok{{-}{-}screen}\NormalTok{ search }\AttributeTok{{-}{-}query} \StringTok{\textquotesingle{}daft punk country:NZ\textquotesingle{}}
+\CommentTok{\# no {-}{-}screen {-}\textgreater{} captures search.png + library.png + settings.png in one run}
+\end{Highlighting}
+\end{Shaded}
+
+It builds against the same controllers/views as \texttt{streamer\_gui} and performs real
+network calls, so a capture reflects live account state. \texttt{-\/-library-root},
+\texttt{-\/-library-select} and \texttt{-\/-library-confirm} reach the library states a one-shot
+capture otherwise cannot.
+
+\texttt{streamer\_gui\ -\/-selftest} is the headless logic test harness (no GPU, no network) ---
+\texttt{run\_selftest()} in \texttt{gui/src/gui\_main.cc}. Pure functions are deliberately exposed for
+it (\texttt{CycleSortKey}, \texttt{ApplySort}, \texttt{MergeByIdAcrossCountries}, \texttt{account::classify},
+\texttt{glyph\_selftest}).
+
+\subsubsection{\texorpdfstring{Text rendering (\texttt{gui/src/fonts.cc})}{Text rendering (gui/src/fonts.cc)}}\label{text-rendering-guisrcfontscc}
+
+Text goes through the font engine\textquotesingle s \texttt{RasterFont}: per-size coverage cells in a paged
+atlas, with a per-glyph fallback chain. Latin/Greek/Cyrillic come from NewCM10, Han and
+Kana from FandolSong/HaranoAjiMincho, Hangul from UnBatang --- \textbf{the primary face is always
+asked first}, because every bundled CJK face also carries Cyrillic at full-width CJK
+metrics, and letting one of them win U+0400--04FF is what used to make Russian titles come
+out \textasciitilde1.6x too wide.
+
+\texttt{refresh\_glyphs()} bakes the eager charset plus every codepoint ≥ U+0100 found in the
+strings it is handed (results, library titles, typed queries) at the current type-scale
+sizes; any other size --- button labels size themselves off their box --- arrives through
+\texttt{bake\_glyph\_misses()}, which must run at the \emph{top} of a frame, before any quad is emitted.
+A capture is a single frame, so \texttt{captureScreen} draws/bakes in a loop until nothing is
+missing, and it always ends on a draw. There is no atlas disk cache by design.
+
+\texttt{-\/-share} builds universal/v3/v4/zen4 variants into \texttt{build/linux\_share/} and packages
+each as a tarball under \texttt{dist/linux/}. \texttt{-\/-packages} builds the same four variants via
+\texttt{packaging/arch/PKGBUILD} and \texttt{makepkg}, producing installable
+\texttt{dist/linux/*.pkg.tar.zst} files (\texttt{sudo\ pacman\ -U\ \textless{}file\textgreater{}}); needs \texttt{base-devel},
+\texttt{shader-slang-bin}, \texttt{wayland-protocols}, \texttt{vulkan-headers}.
+
+Release compiles with \texttt{-O3}, LTO across every translation unit (including the vendored
+curl and TagLib --- that is where the cycles go), and \texttt{-\/-gc-sections}; \texttt{CMAKE\_BUILD\_TYPE}
+defaults to Release when unset, since a bare configure otherwise means \texttt{-O0} with no \texttt{-g}.
+\texttt{-DSTREAMER\_ARCH\_LEVEL=v3\textbar{}v4\textbar{}native\textbar{}znver4\textbar{}…} opts into a microarchitecture above the
+portable x86-64 baseline; \texttt{-DSTREAMER\_LTO=OFF} turns LTO off when link time hurts more
+than run time.
+
+On Windows with vcpkg:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{cmake }\OperatorTok{{-}}\NormalTok{B build }\OperatorTok{{-}}\NormalTok{DCMAKE\_TOOLCHAIN\_FILE}\OperatorTok{=}\StringTok{"}\VariableTok{$env}\OperatorTok{:}\VariableTok{VCPKG\_ROOT}\StringTok{/scripts/buildsystems/vcpkg.cmake"} \OperatorTok{{-}}\NormalTok{DCMAKE\_BUILD\_TYPE}\OperatorTok{=}\NormalTok{Release}
+\NormalTok{cmake }\OperatorTok{{-}{-}}\NormalTok{build build }\OperatorTok{{-}{-}}\NormalTok{config Release}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Architecture}\label{architecture}
+
+This is a pure C++ project. The CLI binary (\texttt{streamer}) is built by \texttt{CMakeLists.txt} in the repo root.
+
+\textbf{External dependency}: \texttt{first\_party/KawusapiCC/} (git submodule) --- the C++ Qobuz API library (C++17). Structured \texttt{core/} (platform-agnostic, consumed here via \texttt{add\_subdirectory}) + \texttt{platform/android/} (Gradle/NDK JNI build) + \texttt{scripts/} (standalone build entry points), matching \texttt{framework/Vk\_Canvas\_Lb\_LAW}\textquotesingle s convention. Its own \texttt{engine/archive\_engine} submodule (\texttt{arc\_util}/\texttt{arc\_net}/\texttt{arc\_tag}) is structured the same way; \texttt{core/net} and \texttt{core/tag} link against this repo\textquotesingle s vendored \texttt{third\_party/curl}/\texttt{third\_party/taglib} on desktop (must be \texttt{add\_subdirectory}\textquotesingle d before KawusapiCC\textquotesingle s \texttt{core/}) and cross-compile their own on Android.
+
+\subsubsection{\texorpdfstring{Source layout (\texttt{src/})}{Source layout (src/)}}\label{source-layout-src}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+File & Purpose \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{main.cpp} & CLI entry point, subcommand wiring via CLI11 \\
+\texttt{config.hh/.cpp} & TOML config read/write (toml++), \texttt{Account}/\texttt{Settings}/\texttt{Config} structs \\
+\texttt{download.hh/.cpp} & Download dispatch; calls \texttt{kb::download\_*} functions \\
+\texttt{search.hh/.cpp} & Search result display, duration parsing/formatting \\
+\texttt{inspect.hh/.cpp} & Album track listing with availability info \\
+\texttt{extras.hh/.cpp} & Cover art, booklet PDF, artist bio download \\
+\texttt{history.hh/.cpp} & SQLite3 download history (record/list/export/import/clear) \\
+\texttt{backup.hh/.cpp} & One-file backup/restore of the whole library (create/restore/readable) \\
+\texttt{library.hh/.cpp} & SQLite3 library catalog --- the real names behind the ID-addressed layout \\
+\texttt{service\_factory.hh/.cpp} & \texttt{qobuz::make\_service()} --- the one place a \texttt{QobuzApiService} is built \\
+\texttt{url.hh/.cpp} & URL parser for Qobuz links and bare IDs \\
+\texttt{i18n.hh/.cpp} & EN/ES translation table, OS language detection \\
+\end{longtable}
+}
+
+\subsubsection{Library layout}\label{library-layout}
+
+Downloads are \textbf{ID-addressed}, identically on every platform:
+
+\begin{verbatim}
+<download_dir>/<country>/<album_id>/<track_id>.<format_id>.<ext>
+<download_dir>/<country>/<album_id>/cover.jpg | booklet.pdf | album_description.txt
+<download_dir>/.streamer/library.db
+<download_dir>/.streamer/artists/<artist_id>/{artist.jpg,artist_bio.txt}
+\end{verbatim}
+
+No title ever reaches a path, so no filesystem\textquotesingle s reserved characters can mangle one
+(\texttt{F*CK\ U\ SKRILLEX\ …\ \textless{}3} used to land as \texttt{F\_CK\ …\ \_3}) and paths stay stable when upstream
+metadata is corrected. \texttt{format\_id} is in the filename so two qualities of the same track
+coexist without the resume logic mistaking a finished file for a partial.
+
+The real, byte-exact names and the release metadata live in \texttt{library.db}, versioned via
+\texttt{PRAGMA\ user\_version}. Start from the \texttt{view\_library} view. \texttt{streamer\ library\ resolve\ \textless{}album-id\ \textbar{}\ track-id\ \textbar{}\ path\textgreater{}} maps any ID back to its names.
+
+The catalog is written on download and \textbf{never watches the filesystem}, so files deleted
+out of band leave stale rows. \texttt{streamer\ library\ scan} reconciles: prunes rows whose file is
+gone, adopts unknown files (re-fetching album metadata by the ID in the path), re-registers
+assets. It is also the rebuild path --- losing \texttt{library.db} costs nothing permanent, since the
+directory and file names are the Qobuz IDs. \texttt{-\/-dry-run} and \texttt{-\/-offline} available.
+
+\subsubsection{Backup / restore}\label{backup--restore}
+
+\texttt{streamer\ backup\ \textless{}file\textgreater{}} writes one SQLite file that can rebuild the library on another
+machine: a \texttt{VACUUM\ INTO} copy of \texttt{library.db} plus \texttt{backup\_meta} / \texttt{backup\_settings} /
+\texttt{backup\_accounts} / \texttt{backup\_history} tables and the \texttt{view\_restore} / \texttt{view\_readable}
+views. It never copies audio --- ID-addressed paths mean a list of ids suffices, so a
+library of hundreds of GB backs up to well under a megabyte. \texttt{backup\_meta.format\_version}
+is its own version, separate from the catalog\textquotesingle s \texttt{PRAGMA\ user\_version}.
+
+\texttt{streamer\ restore\ \textless{}file\textgreater{}} seeds \texttt{\textless{}root\textgreater{}/.streamer/library.db} from that catalog (minus
+\texttt{files}/\texttt{assets}, whose rows describe the \emph{old} machine\textquotesingle s disk) so real names exist before
+the first byte lands, then re-downloads each album \textbf{with an account whose \texttt{country}
+matches the one the album was originally fetched under} --- availability is regional.
+It is resumable: anything already catalogued at that format id is skipped, so an
+interrupted run continues rather than restarting. Failures land in \texttt{\textless{}file\textgreater{}.failed.tsv}.
+
+\texttt{streamer\ backup\ list\ \textless{}file\textgreater{}} dumps the names for a human --- it accepts a backup file or a
+live \texttt{library.db}, and is the fallback path for anything Qobuz will no longer serve.
+
+Large files are fetched over parallel byte ranges (\texttt{arc::HttpClient::Options::max\_segments},
+4 for the CDN client) because Qobuz throttles per connection; a process-wide semaphore caps
+total transfer sockets at 16 since track concurrency and segment count multiply.
+
+\subsubsection{Config}\label{config}
+
+Config lives at:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Windows}: \texttt{\%APPDATA\%\textbackslash{}streamer\textbackslash{}config.toml}
+\item
+  \textbf{Linux/macOS}: \texttt{\textasciitilde{}/.config/streamer/config.toml}
+\end{itemize}
+
+Fields: \texttt{{[}settings{]}} (\texttt{download\_dir}, \texttt{quality}, \texttt{requests\_per\_minute}, \texttt{concurrency}, \texttt{language}) and \texttt{{[}{[}accounts{]}{]}} (\texttt{app\_id}, \texttt{app\_secret}, \texttt{user\_id}, \texttt{auth\_token}, \texttt{country}, \texttt{email}). \texttt{app\_id}/\texttt{app\_secret} must be set manually before running \texttt{streamer\ login}.
+
+\subsubsection{Kobuzapi++ internals}\label{kobuzapi-internals}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{first\_party/KawusapiCC/core/api/service.hh} --- \texttt{kb::QobuzApiService}: central service class. \texttt{with\_credentials(Config)} builds it; \texttt{login\_with\_token()} authenticates it.
+\item
+  \texttt{first\_party/KawusapiCC/core/download/download.hh} --- \texttt{kb::download\_track/album/playlist/artist} free functions.
+\item
+  \texttt{first\_party/KawusapiCC/core/core/models.hh} --- all model structs (\texttt{Album}, \texttt{Artist}, \texttt{Track}, \texttt{Playlist}, \texttt{FileUrl}, \ldots).
+\item
+  \texttt{first\_party/KawusapiCC/core/metadata/config.hh} --- \texttt{kb::MetadataConfig} / \texttt{kb::MetadataField} for tag embedding.
+\item
+  \texttt{first\_party/KawusapiCC/core/api/requests.hh} --- \texttt{kb::api::signed\_get\_raw} for raw signed API calls.
+\item
+  \texttt{first\_party/KawusapiCC/engine/archive\_engine/core/} --- \texttt{arc\_util}, \texttt{arc\_net} (libcurl wrapper), \texttt{arc\_tag} (TagLib wrapper).
+\end{itemize}
+
+\subsubsection{Quality values}\label{quality-values}
+
+\texttt{mp3} (320 kbps) \textbar{} \texttt{flac} (16-bit) \textbar{} \texttt{flac-hi} (24/96) \textbar{} \texttt{flac-ultra} (24/192)
+
+Format IDs: mp3=5, flac=6, flac-hi=7, flac-ultra=27.
+
+\end{document}

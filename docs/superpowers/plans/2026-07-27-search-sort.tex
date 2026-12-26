@@ -1,0 +1,869 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Search exact-match operator + multi-column sort --- Implementation Plan}\label{search-exact-match-operator--multi-column-sort--implementation-plan}
+
+\begin{quote}
+\textbf{For agentic workers:} REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (\texttt{-\ {[}\ {]}}) syntax for tracking.
+\end{quote}
+
+\textbf{Goal:} Add a \texttt{field:=value} exact-match operator to the GUI\textquotesingle s search DSL, and turn the results-table header click into a multi-column stacked sort (secondary columns break ties instead of replacing the primary sort), with a 3-click-per-column cycle (ascending → descending → cleared) and no wall-clock timing.
+
+\textbf{Architecture:} Two independent, self-contained changes inside \texttt{gui/src/}, no changes to the vendored \texttt{Vk\_Canvas\_Lb\_LAW} engine. (1) \texttt{query\_dsl.cc} gains one new token/operator threaded through the existing tokenizer → parser → \texttt{MatchFilter} pipeline. (2) \texttt{search\_controller.\{hh,cc\}} replaces its single active sort column with an ordered stack of \texttt{SortKey\{col,\ asc\}}, exposed as two pure free functions (\texttt{CycleSortKey}, \texttt{ApplySort}) so the sort logic is unit-testable head\-lessly with hand-built data --- no network/account needed, unlike \texttt{SearchController} itself. \texttt{views.cc} reads the stack to draw a rank badge over any secondary sort columns.
+
+\textbf{Tech Stack:} C++17, the project\textquotesingle s existing \texttt{check()}/\texttt{run\_selftest()} assertion harness in \texttt{gui/src/gui\_main.cc} (built and run via \texttt{build/linux\_native/gui/streamer\_gui\ -\/-selftest}, already configured with \texttt{-DSTREAMER\_GUI=ON\ -DVCE\_SLANGC=/opt/shader-slang-bin/bin/slangc}).
+
+\subsection{Global Constraints}\label{global-constraints}
+
+\begin{itemize}
+\tightlist
+\item
+  No changes to \texttt{framework/Vk\_Canvas\_Lb\_LAW} (vendored engine submodule) --- it\textquotesingle s consumed by other apps; see its own CLAUDE.md.
+\item
+  No wall-clock/timestamp-based click detection --- the reset gesture is a pure per-column state cycle (spec: \texttt{docs/superpowers/specs/2026-07-27-search-sort-design.md}).
+\item
+  Every new behavior gets a headless \texttt{check()} assertion in \texttt{run\_selftest()} before it\textquotesingle s considered done --- this project has no other GUI test harness.
+\item
+  Build with: \texttt{cmake\ -\/-build\ build/linux\_native\ -\/-target\ streamer\_gui\ -j\$(nproc)}. Run tests with: \texttt{build/linux\_native/gui/streamer\_gui\ -\/-selftest}.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{\texorpdfstring{Task 1: \texttt{field:=value} exact-match operator in the query DSL}{Task 1: field:=value exact-match operator in the query DSL}}\label{task-1-fieldvalue-exact-match-operator-in-the-query-dsl}
+
+\textbf{Files:}
+
+\begin{itemize}
+\tightlist
+\item
+  Modify: \texttt{gui/src/query\_dsl.hh:11-15} (header comment --- operator list)
+\item
+  Modify: \texttt{gui/src/query\_dsl.cc:136-137} (tokenizer \texttt{TokKind} enum)
+\item
+  Modify: \texttt{gui/src/query\_dsl.cc:141-198} (\texttt{Tokenize}, add the \texttt{=} branch)
+\item
+  Modify: \texttt{gui/src/query\_dsl.cc:92-97} (add \texttt{EqualsI} next to \texttt{ContainsI})
+\item
+  Modify: \texttt{gui/src/query\_dsl.cc:281-286} (\texttt{Parser::parseAtom}\textquotesingle s operator branch)
+\item
+  Modify: \texttt{gui/src/query\_dsl.cc:313-323} (\texttt{MatchFilter}\textquotesingle s string-field branches)
+\item
+  Modify: \texttt{gui/src/views.cc:152} (cheatsheet panel operator line)
+\item
+  Modify: \texttt{gui/src/gui\_main.cc:47-51} (add a check-count so the printed total never needs hand-maintaining again)
+\item
+  Modify: \texttt{gui/src/gui\_main.cc:70-73} (new selftest assertions, right after the existing quoted-filter block)
+\item
+  Modify: \texttt{gui/src/gui\_main.cc:132-135} (print the counted total instead of the hardcoded \texttt{19})
+\end{itemize}
+
+\textbf{Interfaces:}
+
+\begin{itemize}
+\tightlist
+\item
+  Consumes: nothing new from other tasks.
+\item
+  Produces: \texttt{query\_dsl::MatchFilter} now understands \texttt{f.op\ ==\ "="} for \texttt{title}/\texttt{artist}/\texttt{album}/\texttt{genre}/\texttt{label}/\texttt{type}/\texttt{country}. Task 2/3 don\textquotesingle t depend on this.
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 1: Write the failing selftest assertions}
+\end{itemize}
+
+In \texttt{gui/src/gui\_main.cc}, right after the existing block:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \CommentTok{// Quoted filter value, accent preserved.}
+\NormalTok{    check}\OperatorTok{(}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:}\SpecialCharTok{\textbackslash{}"}\StringTok{Luísa Sonza}\SpecialCharTok{\textbackslash{}"}\StringTok{"}\OperatorTok{),}\NormalTok{ luisa}\OperatorTok{),} \StringTok{"artist:}\SpecialCharTok{\textbackslash{}"}\StringTok{Luísa Sonza}\SpecialCharTok{\textbackslash{}"}\StringTok{ matches"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(!}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:}\SpecialCharTok{\textbackslash{}"}\StringTok{Anitta}\SpecialCharTok{\textbackslash{}"}\StringTok{"}\OperatorTok{),}\NormalTok{ luisa}\OperatorTok{),} \StringTok{"artist:}\SpecialCharTok{\textbackslash{}"}\StringTok{Anitta}\SpecialCharTok{\textbackslash{}"}\StringTok{ does not match"}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+add:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+
+    \CommentTok{// Exact{-}match operator \textquotesingle{}=\textquotesingle{}: field:value stays "contains", field:=value}
+    \CommentTok{// is exact/case{-}insensitive — the bug this fixes is artist:"poppy"}
+    \CommentTok{// matching both "Poppy" and "Poppy Ajudha" with no way to ask for just}
+    \CommentTok{// the former.}
+\NormalTok{    SearchResult poppy}\OperatorTok{;}
+\NormalTok{    poppy}\OperatorTok{.}\NormalTok{title }\OperatorTok{=} \StringTok{"Poppy"}\OperatorTok{;}
+\NormalTok{    poppy}\OperatorTok{.}\NormalTok{artist }\OperatorTok{=} \StringTok{"Poppy"}\OperatorTok{;}
+\NormalTok{    poppy}\OperatorTok{.}\NormalTok{type }\OperatorTok{=} \StringTok{"artist"}\OperatorTok{;}
+
+\NormalTok{    SearchResult poppyAjudha}\OperatorTok{;}
+\NormalTok{    poppyAjudha}\OperatorTok{.}\NormalTok{title }\OperatorTok{=} \StringTok{"Trouble"}\OperatorTok{;}
+\NormalTok{    poppyAjudha}\OperatorTok{.}\NormalTok{artist }\OperatorTok{=} \StringTok{"Poppy Ajudha"}\OperatorTok{;}
+\NormalTok{    poppyAjudha}\OperatorTok{.}\NormalTok{type }\OperatorTok{=} \StringTok{"track"}\OperatorTok{;}
+
+\NormalTok{    check}\OperatorTok{(}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:poppy"}\OperatorTok{),}\NormalTok{ poppy}\OperatorTok{),} \StringTok{"artist:poppy (contains) matches \textquotesingle{}Poppy\textquotesingle{}"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:poppy"}\OperatorTok{),}\NormalTok{ poppyAjudha}\OperatorTok{),} \StringTok{"artist:poppy (contains) also matches \textquotesingle{}Poppy Ajudha\textquotesingle{}"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:=poppy"}\OperatorTok{),}\NormalTok{ poppy}\OperatorTok{),} \StringTok{"artist:=poppy (exact) matches \textquotesingle{}Poppy\textquotesingle{}"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(!}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:=poppy"}\OperatorTok{),}\NormalTok{ poppyAjudha}\OperatorTok{),} \StringTok{"artist:=poppy (exact) does not match \textquotesingle{}Poppy Ajudha\textquotesingle{}"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:=}\SpecialCharTok{\textbackslash{}"}\StringTok{Luísa Sonza}\SpecialCharTok{\textbackslash{}"}\StringTok{"}\OperatorTok{),}\NormalTok{ luisa}\OperatorTok{),} \StringTok{"artist:=}\SpecialCharTok{\textbackslash{}"}\StringTok{Luísa Sonza}\SpecialCharTok{\textbackslash{}"}\StringTok{ (exact, quoted) matches the full name"}\OperatorTok{);}
+\NormalTok{    check}\OperatorTok{(!}\NormalTok{Match}\OperatorTok{(}\NormalTok{Parse}\OperatorTok{(}\StringTok{"artist:=Luísa"}\OperatorTok{),}\NormalTok{ luisa}\OperatorTok{),} \StringTok{"artist:=Luísa (exact, partial) does not match \textquotesingle{}Luísa Sonza\textquotesingle{}"}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+Also replace the fail-counter block at the top of the file:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{int} \VariableTok{g\_fail\_count} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+
+\DataTypeTok{void}\NormalTok{ check}\OperatorTok{(}\DataTypeTok{bool}\NormalTok{ cond}\OperatorTok{,} \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ what}\OperatorTok{)} \OperatorTok{\{}
+    \ControlFlowTok{if} \OperatorTok{(!}\NormalTok{cond}\OperatorTok{)} \OperatorTok{\{} \BuiltInTok{std::}\NormalTok{fprintf}\OperatorTok{(}\NormalTok{stderr}\OperatorTok{,} \StringTok{"FAIL: }\SpecialCharTok{\%s\textbackslash{}n}\StringTok{"}\OperatorTok{,}\NormalTok{ what}\OperatorTok{);} \OperatorTok{++}\VariableTok{g\_fail\_count}\OperatorTok{;} \OperatorTok{\}}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{int} \VariableTok{g\_fail\_count} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+\DataTypeTok{int} \VariableTok{g\_check\_count} \OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+
+\DataTypeTok{void}\NormalTok{ check}\OperatorTok{(}\DataTypeTok{bool}\NormalTok{ cond}\OperatorTok{,} \AttributeTok{const} \DataTypeTok{char}\OperatorTok{*}\NormalTok{ what}\OperatorTok{)} \OperatorTok{\{}
+    \OperatorTok{++}\VariableTok{g\_check\_count}\OperatorTok{;}
+    \ControlFlowTok{if} \OperatorTok{(!}\NormalTok{cond}\OperatorTok{)} \OperatorTok{\{} \BuiltInTok{std::}\NormalTok{fprintf}\OperatorTok{(}\NormalTok{stderr}\OperatorTok{,} \StringTok{"FAIL: }\SpecialCharTok{\%s\textbackslash{}n}\StringTok{"}\OperatorTok{,}\NormalTok{ what}\OperatorTok{);} \OperatorTok{++}\VariableTok{g\_fail\_count}\OperatorTok{;} \OperatorTok{\}}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+and the final report:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{g\_fail\_count} \OperatorTok{==} \DecValTok{0}\OperatorTok{)} \OperatorTok{\{}
+        \BuiltInTok{std::}\NormalTok{printf}\OperatorTok{(}\StringTok{"selftest: ok (}\SpecialCharTok{\%d}\StringTok{ assertions)}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\OperatorTok{,} \DecValTok{19}\OperatorTok{);}
+        \ControlFlowTok{return} \DecValTok{0}\OperatorTok{;}
+    \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{g\_fail\_count} \OperatorTok{==} \DecValTok{0}\OperatorTok{)} \OperatorTok{\{}
+        \BuiltInTok{std::}\NormalTok{printf}\OperatorTok{(}\StringTok{"selftest: ok (}\SpecialCharTok{\%d}\StringTok{ assertions)}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\OperatorTok{,} \VariableTok{g\_check\_count}\OperatorTok{);}
+        \ControlFlowTok{return} \DecValTok{0}\OperatorTok{;}
+    \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+(This removes the hand-maintained magic number \texttt{19} --- every future \texttt{check()} call is counted automatically.)
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 2: Build and run to verify the new assertions fail}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\ExtensionTok{build/linux\_native/gui/streamer\_gui} \AttributeTok{{-}{-}selftest}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: builds clean (the \texttt{=} syntax doesn\textquotesingle t exist yet, so \texttt{Parse} silently ignores it and treats these as plain contains --- the exact-match assertions should print \texttt{FAIL:\ artist:=poppy\ (exact)\ does\ not\ match\ \textquotesingle{}Poppy\ Ajudha\textquotesingle{}} and the one right below it, since with no \texttt{=} support \texttt{artist:=poppy} degrades to matching everything containing "poppy").
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 3: Implement the \texttt{=} operator}
+\end{itemize}
+
+In \texttt{gui/src/query\_dsl.cc}, add the token kind:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{enum} \KeywordTok{class}\NormalTok{ TokKind }\OperatorTok{\{}\NormalTok{ Word}\OperatorTok{,}\NormalTok{ Quoted}\OperatorTok{,}\NormalTok{ Colon}\OperatorTok{,}\NormalTok{ Gt}\OperatorTok{,}\NormalTok{ Lt}\OperatorTok{,}\NormalTok{ Gte}\OperatorTok{,}\NormalTok{ Lte}\OperatorTok{,}\NormalTok{ Dash}\OperatorTok{,}\NormalTok{ Eq}\OperatorTok{,}
+\NormalTok{                     And}\OperatorTok{,}\NormalTok{ Or}\OperatorTok{,}\NormalTok{ Not}\OperatorTok{,}\NormalTok{ LParen}\OperatorTok{,}\NormalTok{ RParen}\OperatorTok{,}\NormalTok{ Eof }\OperatorTok{\};}
+\end{Highlighting}
+\end{Shaded}
+
+In \texttt{Tokenize}, right after the \texttt{Dash} branch:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+        \ControlFlowTok{if} \OperatorTok{(}\NormalTok{c }\OperatorTok{==} \CharTok{U\textquotesingle{}{-}\textquotesingle{}}\OperatorTok{)} \OperatorTok{\{}\NormalTok{ toks}\OperatorTok{.}\NormalTok{push\_back}\OperatorTok{(\{}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Dash}\OperatorTok{,}   \StringTok{"{-}"}\OperatorTok{\});} \OperatorTok{++}\NormalTok{i}\OperatorTok{;} \ControlFlowTok{continue}\OperatorTok{;} \OperatorTok{\}}
+        \ControlFlowTok{if} \OperatorTok{(}\NormalTok{c }\OperatorTok{==} \CharTok{U\textquotesingle{}=\textquotesingle{}}\OperatorTok{)} \OperatorTok{\{}\NormalTok{ toks}\OperatorTok{.}\NormalTok{push\_back}\OperatorTok{(\{}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Eq}\OperatorTok{,}     \StringTok{"="}\OperatorTok{\});} \OperatorTok{++}\NormalTok{i}\OperatorTok{;} \ControlFlowTok{continue}\OperatorTok{;} \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Add \texttt{EqualsI} right after \texttt{ContainsI}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{bool}\NormalTok{ EqualsI}\OperatorTok{(}\AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&}\NormalTok{ a}\OperatorTok{,} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&}\NormalTok{ b}\OperatorTok{)} \OperatorTok{\{}
+    \ControlFlowTok{return}\NormalTok{ ToLowerStr}\OperatorTok{(}\NormalTok{Utf8Decode}\OperatorTok{(}\NormalTok{a}\OperatorTok{))} \OperatorTok{==}\NormalTok{ ToLowerStr}\OperatorTok{(}\NormalTok{Utf8Decode}\OperatorTok{(}\NormalTok{b}\OperatorTok{));}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+In \texttt{Parser::parseAtom}, extend the operator selection:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+            \ControlFlowTok{if} \OperatorTok{(}\NormalTok{at}\OperatorTok{(}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Gt}\OperatorTok{))}       \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{"\textgreater{}"}\OperatorTok{;}\NormalTok{  consume}\OperatorTok{();} \OperatorTok{\}}
+            \ControlFlowTok{else} \ControlFlowTok{if} \OperatorTok{(}\NormalTok{at}\OperatorTok{(}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Lt}\OperatorTok{))}  \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{"\textless{}"}\OperatorTok{;}\NormalTok{  consume}\OperatorTok{();} \OperatorTok{\}}
+            \ControlFlowTok{else} \ControlFlowTok{if} \OperatorTok{(}\NormalTok{at}\OperatorTok{(}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Gte}\OperatorTok{))} \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{"\textgreater{}="}\OperatorTok{;}\NormalTok{ consume}\OperatorTok{();} \OperatorTok{\}}
+            \ControlFlowTok{else} \ControlFlowTok{if} \OperatorTok{(}\NormalTok{at}\OperatorTok{(}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Lte}\OperatorTok{))} \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{"\textless{}="}\OperatorTok{;}\NormalTok{ consume}\OperatorTok{();} \OperatorTok{\}}
+            \ControlFlowTok{else} \ControlFlowTok{if} \OperatorTok{(}\NormalTok{at}\OperatorTok{(}\NormalTok{TokKind}\OperatorTok{::}\NormalTok{Eq}\OperatorTok{))}  \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{"="}\OperatorTok{;}\NormalTok{  consume}\OperatorTok{();} \OperatorTok{\}}
+            \ControlFlowTok{else}                        \OperatorTok{\{}\NormalTok{ n}\OperatorTok{{-}\textgreater{}}\NormalTok{filter}\OperatorTok{.}\NormalTok{op }\OperatorTok{=} \StringTok{":"}\OperatorTok{;} \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+In \texttt{MatchFilter}, replace the string-field branches:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"title"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{title}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"artist"}\OperatorTok{)} \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{artist}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"album"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{album}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"genre"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{genre}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"label"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{label}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"type"}\OperatorTok{)}    \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{type}\OperatorTok{,}\NormalTok{    NormalizeType}\OperatorTok{(}\NormalTok{f}\OperatorTok{.}\NormalTok{value}\OperatorTok{));}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"country"}\OperatorTok{)} \ControlFlowTok{return}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{country}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"title"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{title}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{title}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"artist"}\OperatorTok{)} \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{artist}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{artist}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"album"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{album}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{album}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"genre"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{genre}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{genre}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"label"}\OperatorTok{)}  \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{label}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{label}\OperatorTok{,}\NormalTok{  f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"type"}\OperatorTok{)}    \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{type}\OperatorTok{,}\NormalTok{ NormalizeType}\OperatorTok{(}\NormalTok{f}\OperatorTok{.}\NormalTok{value}\OperatorTok{))}
+                                                 \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{type}\OperatorTok{,}\NormalTok{ NormalizeType}\OperatorTok{(}\NormalTok{f}\OperatorTok{.}\NormalTok{value}\OperatorTok{));}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{field }\OperatorTok{==} \StringTok{"country"}\OperatorTok{)} \ControlFlowTok{return}\NormalTok{ f}\OperatorTok{.}\NormalTok{op }\OperatorTok{==} \StringTok{"="} \OperatorTok{?}\NormalTok{ EqualsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{country}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{)} \OperatorTok{:}\NormalTok{ ContainsI}\OperatorTok{(}\NormalTok{r}\OperatorTok{.}\NormalTok{country}\OperatorTok{,}\NormalTok{ f}\OperatorTok{.}\NormalTok{value}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+(Numeric/bool fields below are untouched --- their existing default branch already treats any unrecognized op, including \texttt{"="}, as exact equality.)
+
+Update the header comment in \texttt{gui/src/query\_dsl.hh:11-15}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{// Fields: artist, title, album, genre, label, country, type, year, duration,}
+\CommentTok{// hires, explicit. Operators: \textquotesingle{}:\textquotesingle{} (contains / exact for numeric), \textquotesingle{}=\textquotesingle{} right}
+\CommentTok{// after \textquotesingle{}:\textquotesingle{} (field:=value — exact, case{-}insensitive; a harmless synonym on}
+\CommentTok{// numeric/bool fields, which are already exact), \textquotesingle{}\textgreater{}\textquotesingle{} \textquotesingle{}\textless{}\textquotesingle{} \textquotesingle{}\textgreater{}=\textquotesingle{} \textquotesingle{}\textless{}=\textquotesingle{}}
+\CommentTok{// (numeric), \textquotesingle{}{-}\textquotesingle{} (numeric range, e.g. year:2000{-}2010). Boolean AND}
+\CommentTok{// (implicit or \textquotesingle{}\&\&\textquotesingle{}/"and"/"y"), OR (\textquotesingle{}||\textquotesingle{}/"or"/"o"), NOT (\textquotesingle{}!\textquotesingle{}/"not"),}
+\CommentTok{// parentheses for grouping.}
+\end{Highlighting}
+\end{Shaded}
+
+Update the cheatsheet panel text in \texttt{gui/src/views.cc:152}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+            \StringTok{"Operators:  field:value (contains)   field:=value (exact)   field:\textgreater{}N  field:\textless{}N  field:\textgreater{}=N  field:\textless{}=N (numeric)   field:N{-}M (range)"}\OperatorTok{,}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 4: Build and run to verify all assertions pass}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\ExtensionTok{build/linux\_native/gui/streamer\_gui} \AttributeTok{{-}{-}selftest}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: \texttt{selftest:\ ok\ (\textless{}N\textgreater{}\ assertions)} with no \texttt{FAIL} lines.
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 5: Commit}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{git}\NormalTok{ add gui/src/query\_dsl.hh gui/src/query\_dsl.cc gui/src/views.cc gui/src/gui\_main.cc}
+\FunctionTok{git}\NormalTok{ commit }\AttributeTok{{-}m} \StringTok{"gui: add field:=value exact{-}match search operator"}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{\texorpdfstring{Task 2: Multi-column stacked sort --- pure logic (\texttt{CycleSortKey} / \texttt{ApplySort})}{Task 2: Multi-column stacked sort --- pure logic (CycleSortKey / ApplySort)}}\label{task-2-multi-column-stacked-sort--pure-logic-cyclesortkey--applysort}
+
+\textbf{Files:}
+
+\begin{itemize}
+\tightlist
+\item
+  Modify: \texttt{gui/src/search\_controller.hh} (replace \texttt{SortColumn}\textquotesingle s single-state API with a \texttt{SortKey} stack + two free functions)
+\item
+  Modify: \texttt{gui/src/search\_controller.cc} (implement \texttt{CycleSortKey}/\texttt{ApplySort}, rewire \texttt{SearchController::sort}/\texttt{search})
+\item
+  Modify: \texttt{gui/src/gui\_main.cc} (selftest assertions for both free functions)
+\end{itemize}
+
+\textbf{Interfaces:}
+
+\begin{itemize}
+\tightlist
+\item
+  Consumes: nothing from Task 1.
+\item
+  Produces (used by Task 3): \texttt{search::SortKey\{SortColumn\ col;\ bool\ asc;\}}, \texttt{search::SortDirection\{None,\ Ascending,\ Descending\}}, \texttt{SearchController::sort\_keys()\ -\textgreater{}\ const\ std::vector\textless{}SortKey\textgreater{}\&}, \texttt{SearchController::sort\_direction(SortColumn)\ -\textgreater{}\ SortDirection}, \texttt{SearchController::sort\_priority(SortColumn)\ -\textgreater{}\ int} (0-based rank, -1 if inactive).
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 1: Write the failing selftest assertions}
+\end{itemize}
+
+In \texttt{gui/src/gui\_main.cc}, add near the top of \texttt{run\_selftest()} (right after the \texttt{\#include}-driven \texttt{using\ namespace\ query\_dsl;} block\textquotesingle s assertions, before the keystroke-pipeline block --- it needs \texttt{\#include\ "search\_controller.hh"}, already included at the top of the file):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \CommentTok{// ── Multi{-}column stacked sort: CycleSortKey\textquotesingle{}s 3{-}state{-}per{-}column cycle}
+    \CommentTok{// (ascending {-}\textgreater{} descending {-}\textgreater{} removed), and ApplySort\textquotesingle{}s stacked}
+    \CommentTok{// comparator (earlier keys in \textasciigrave{}keys\textasciigrave{} take priority; later ones only}
+    \CommentTok{// break ties). Pure functions — no SearchController/network needed.}
+    \OperatorTok{\{}
+        \KeywordTok{using} \KeywordTok{namespace}\NormalTok{ search}\OperatorTok{;}
+
+        \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}}\NormalTok{ keys}\OperatorTok{;}
+\NormalTok{        CycleSortKey}\OperatorTok{(}\NormalTok{keys}\OperatorTok{,}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist}\OperatorTok{);}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{size}\OperatorTok{()} \OperatorTok{==} \DecValTok{1} \OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist }\OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{asc}\OperatorTok{,}
+             \StringTok{"1st click on Artist: appended, ascending"}\OperatorTok{);}
+
+\NormalTok{        CycleSortKey}\OperatorTok{(}\NormalTok{keys}\OperatorTok{,}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Duration}\OperatorTok{);}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{size}\OperatorTok{()} \OperatorTok{==} \DecValTok{2} \OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist }\OperatorTok{\&\&}
+\NormalTok{             keys}\OperatorTok{[}\DecValTok{1}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Duration }\OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{1}\OperatorTok{].}\NormalTok{asc}\OperatorTok{,}
+             \StringTok{"1st click on Duration: appended as secondary, Artist stays primary"}\OperatorTok{);}
+
+\NormalTok{        CycleSortKey}\OperatorTok{(}\NormalTok{keys}\OperatorTok{,}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist}\OperatorTok{);}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{size}\OperatorTok{()} \OperatorTok{==} \DecValTok{2} \OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist }\OperatorTok{\&\&} \OperatorTok{!}\NormalTok{keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{asc}\OperatorTok{,}
+             \StringTok{"2nd click on Artist: flips to descending in place, Duration still secondary"}\OperatorTok{);}
+
+\NormalTok{        CycleSortKey}\OperatorTok{(}\NormalTok{keys}\OperatorTok{,}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Artist}\OperatorTok{);}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{size}\OperatorTok{()} \OperatorTok{==} \DecValTok{1} \OperatorTok{\&\&}\NormalTok{ keys}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{Duration}\OperatorTok{,}
+             \StringTok{"3rd click on Artist: removed from the stack, Duration promoted to primary"}\OperatorTok{);}
+
+\NormalTok{        query\_dsl}\OperatorTok{::}\NormalTok{SearchResult ana}\OperatorTok{,}\NormalTok{ bea1}\OperatorTok{,}\NormalTok{ bea2}\OperatorTok{;}
+\NormalTok{        ana}\OperatorTok{.}\NormalTok{artist }\OperatorTok{=} \StringTok{"Ana"}\OperatorTok{;}\NormalTok{  ana}\OperatorTok{.}\NormalTok{duration }\OperatorTok{=} \DecValTok{300}\OperatorTok{;}
+\NormalTok{        bea1}\OperatorTok{.}\NormalTok{artist }\OperatorTok{=} \StringTok{"Bea"}\OperatorTok{;}\NormalTok{ bea1}\OperatorTok{.}\NormalTok{duration }\OperatorTok{=} \DecValTok{200}\OperatorTok{;}
+\NormalTok{        bea2}\OperatorTok{.}\NormalTok{artist }\OperatorTok{=} \StringTok{"Bea"}\OperatorTok{;}\NormalTok{ bea2}\OperatorTok{.}\NormalTok{duration }\OperatorTok{=} \DecValTok{100}\OperatorTok{;}
+        \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\textgreater{}}\NormalTok{ results }\OperatorTok{=} \OperatorTok{\{}\NormalTok{bea1}\OperatorTok{,}\NormalTok{ ana}\OperatorTok{,}\NormalTok{ bea2}\OperatorTok{\};}
+
+\NormalTok{        ApplySort}\OperatorTok{(}\NormalTok{results}\OperatorTok{,} \OperatorTok{\{\{}\NormalTok{SortColumn}\OperatorTok{::}\NormalTok{Artist}\OperatorTok{,} \KeywordTok{true}\OperatorTok{\}\});}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{results}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Ana"} \OperatorTok{\&\&}\NormalTok{ results}\OperatorTok{[}\DecValTok{1}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Bea"} \OperatorTok{\&\&}\NormalTok{ results}\OperatorTok{[}\DecValTok{2}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Bea"}\OperatorTok{,}
+             \StringTok{"ApplySort: single key groups by Artist ascending"}\OperatorTok{);}
+
+\NormalTok{        ApplySort}\OperatorTok{(}\NormalTok{results}\OperatorTok{,} \OperatorTok{\{\{}\NormalTok{SortColumn}\OperatorTok{::}\NormalTok{Artist}\OperatorTok{,} \KeywordTok{true}\OperatorTok{\},} \OperatorTok{\{}\NormalTok{SortColumn}\OperatorTok{::}\NormalTok{Duration}\OperatorTok{,} \KeywordTok{true}\OperatorTok{\}\});}
+\NormalTok{        check}\OperatorTok{(}\NormalTok{results}\OperatorTok{[}\DecValTok{0}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Ana"} \OperatorTok{\&\&}
+\NormalTok{             results}\OperatorTok{[}\DecValTok{1}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Bea"} \OperatorTok{\&\&}\NormalTok{ results}\OperatorTok{[}\DecValTok{1}\OperatorTok{].}\NormalTok{duration }\OperatorTok{==} \DecValTok{100} \OperatorTok{\&\&}
+\NormalTok{             results}\OperatorTok{[}\DecValTok{2}\OperatorTok{].}\NormalTok{artist }\OperatorTok{==} \StringTok{"Bea"} \OperatorTok{\&\&}\NormalTok{ results}\OperatorTok{[}\DecValTok{2}\OperatorTok{].}\NormalTok{duration }\OperatorTok{==} \DecValTok{200}\OperatorTok{,}
+             \StringTok{"ApplySort: Artist stays primary, Duration breaks ties within the Bea group ascending"}\OperatorTok{);}
+    \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 2: Build to verify it fails to compile (the symbols don\textquotesingle t exist yet)}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: compile error --- \texttt{CycleSortKey}/\texttt{ApplySort}/\texttt{SortKey} not declared in namespace \texttt{search}.
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 3: Replace the single-column sort state with a stack, in \texttt{search\_controller.hh}}
+\end{itemize}
+
+Replace:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{enum} \KeywordTok{class}\NormalTok{ SortColumn }\OperatorTok{\{}
+\NormalTok{    None}\OperatorTok{,}\NormalTok{ Title}\OperatorTok{,}\NormalTok{ Artist}\OperatorTok{,}\NormalTok{ Label}\OperatorTok{,}\NormalTok{ Date}\OperatorTok{,}\NormalTok{ Duration}\OperatorTok{,}\NormalTok{ Genre}\OperatorTok{,}\NormalTok{ HiRes}\OperatorTok{,}\NormalTok{ Explicit}\OperatorTok{,}\NormalTok{ Type}\OperatorTok{,}\NormalTok{ Country}
+\OperatorTok{\};}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{enum} \KeywordTok{class}\NormalTok{ SortColumn }\OperatorTok{\{}
+\NormalTok{    None}\OperatorTok{,}\NormalTok{ Title}\OperatorTok{,}\NormalTok{ Artist}\OperatorTok{,}\NormalTok{ Label}\OperatorTok{,}\NormalTok{ Date}\OperatorTok{,}\NormalTok{ Duration}\OperatorTok{,}\NormalTok{ Genre}\OperatorTok{,}\NormalTok{ HiRes}\OperatorTok{,}\NormalTok{ Explicit}\OperatorTok{,}\NormalTok{ Type}\OperatorTok{,}\NormalTok{ Country}
+\OperatorTok{\};}
+
+\KeywordTok{enum} \KeywordTok{class}\NormalTok{ SortDirection }\OperatorTok{\{}\NormalTok{ None}\OperatorTok{,}\NormalTok{ Ascending}\OperatorTok{,}\NormalTok{ Descending }\OperatorTok{\};}
+
+\CommentTok{// One entry in the active sort stack: \textasciigrave{}col\textasciigrave{} sorts on that column, \textasciigrave{}asc\textasciigrave{}}
+\CommentTok{// is its current direction. Index 0 of the stack is the primary key;}
+\CommentTok{// later entries only break ties left by earlier ones.}
+\KeywordTok{struct}\NormalTok{ SortKey }\OperatorTok{\{}
+\NormalTok{    SortColumn col}\OperatorTok{;}
+    \DataTypeTok{bool}\NormalTok{ asc}\OperatorTok{;}
+\OperatorTok{\};}
+
+\CommentTok{// Cycles \textasciigrave{}col\textasciigrave{}\textquotesingle{}s state in \textasciigrave{}keys\textasciigrave{} without touching any other key\textquotesingle{}s position:}
+\CommentTok{// absent {-}\textgreater{} appended at the end (lowest priority), ascending; ascending {-}\textgreater{}}
+\CommentTok{// descending, same slot; descending {-}\textgreater{} erased. Pure function (no}
+\CommentTok{// SearchController/network needed) so it can be exercised headlessly by}
+\CommentTok{// gui\_main.cc\textquotesingle{}s {-}{-}selftest.}
+\DataTypeTok{void}\NormalTok{ CycleSortKey}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}\&}\NormalTok{ keys}\OperatorTok{,}\NormalTok{ SortColumn col}\OperatorTok{);}
+
+\CommentTok{// Stable{-}sorts \textasciigrave{}results\textasciigrave{} by walking \textasciigrave{}keys\textasciigrave{} in order: the first key two rows}
+\CommentTok{// disagree on decides their relative order; if every key agrees they\textquotesingle{}re}
+\CommentTok{// equal, the input\textquotesingle{}s relative order is kept (stable\_sort). A no{-}op when}
+\CommentTok{// \textasciigrave{}keys\textasciigrave{} is empty. Pure function, same testability rationale as above.}
+\DataTypeTok{void}\NormalTok{ ApplySort}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\textgreater{}\&}\NormalTok{ results}\OperatorTok{,} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}\&}\NormalTok{ keys}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+Replace:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \DataTypeTok{void}\NormalTok{ sort}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{);}  \CommentTok{// toggles ascending/descending if already active}
+\NormalTok{    SortColumn sort\_column}\OperatorTok{()} \AttributeTok{const} \OperatorTok{\{} \ControlFlowTok{return} \VariableTok{sort\_col\_}\OperatorTok{;} \OperatorTok{\}}
+    \DataTypeTok{bool}\NormalTok{ sort\_ascending}\OperatorTok{()} \AttributeTok{const} \OperatorTok{\{} \ControlFlowTok{return} \VariableTok{sort\_asc\_}\OperatorTok{;} \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \CommentTok{// See CycleSortKey\textquotesingle{}s doc comment above — this drives the same 3{-}state}
+    \CommentTok{// cycle against this controller\textquotesingle{}s own results\_.}
+    \DataTypeTok{void}\NormalTok{ sort}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{);}
+    \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}\&}\NormalTok{ sort\_keys}\OperatorTok{()} \AttributeTok{const} \OperatorTok{\{} \ControlFlowTok{return} \VariableTok{sort\_keys\_}\OperatorTok{;} \OperatorTok{\}}
+\NormalTok{    SortDirection sort\_direction}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \AttributeTok{const}\OperatorTok{;}
+    \DataTypeTok{int}\NormalTok{ sort\_priority}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \AttributeTok{const}\OperatorTok{;}  \CommentTok{// 0{-}based rank in sort\_keys(), {-}1 if inactive}
+\end{Highlighting}
+\end{Shaded}
+
+Replace:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{    SortColumn }\VariableTok{sort\_col\_} \OperatorTok{=}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{None}\OperatorTok{;}
+    \DataTypeTok{bool} \VariableTok{sort\_asc\_} \OperatorTok{=} \KeywordTok{true}\OperatorTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}} \VariableTok{sort\_keys\_}\OperatorTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+Remove the now-unused private \texttt{void\ applySort();} declaration.
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 4: Implement in \texttt{search\_controller.cc}}
+\end{itemize}
+
+Replace the \texttt{sort\_col\_\ =\ SortColumn::None;} reset inside \texttt{search()} (right before \texttt{++revision\_;\ return\ true;}) with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \VariableTok{sort\_keys\_}\OperatorTok{.}\NormalTok{clear}\OperatorTok{();}
+\end{Highlighting}
+\end{Shaded}
+
+Replace:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{void}\NormalTok{ SearchController}\OperatorTok{::}\NormalTok{sort}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \OperatorTok{\{}
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{sort\_col\_} \OperatorTok{==}\NormalTok{ col}\OperatorTok{)} \VariableTok{sort\_asc\_} \OperatorTok{=} \OperatorTok{!}\VariableTok{sort\_asc\_}\OperatorTok{;}
+    \ControlFlowTok{else} \OperatorTok{\{} \VariableTok{sort\_col\_} \OperatorTok{=}\NormalTok{ col}\OperatorTok{;} \VariableTok{sort\_asc\_} \OperatorTok{=} \KeywordTok{true}\OperatorTok{;} \OperatorTok{\}}
+\NormalTok{    applySort}\OperatorTok{();}
+    \OperatorTok{++}\VariableTok{revision\_}\OperatorTok{;}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{void}\NormalTok{ SearchController}\OperatorTok{::}\NormalTok{sort}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \OperatorTok{\{}
+\NormalTok{    CycleSortKey}\OperatorTok{(}\VariableTok{sort\_keys\_}\OperatorTok{,}\NormalTok{ col}\OperatorTok{);}
+\NormalTok{    ApplySort}\OperatorTok{(}\VariableTok{results\_}\OperatorTok{,} \VariableTok{sort\_keys\_}\OperatorTok{);}
+    \OperatorTok{++}\VariableTok{revision\_}\OperatorTok{;}
+\OperatorTok{\}}
+
+\NormalTok{SortDirection SearchController}\OperatorTok{::}\NormalTok{sort\_direction}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \AttributeTok{const} \OperatorTok{\{}
+    \ControlFlowTok{for} \OperatorTok{(}\AttributeTok{const} \KeywordTok{auto}\OperatorTok{\&}\NormalTok{ k }\OperatorTok{:} \VariableTok{sort\_keys\_}\OperatorTok{)}
+        \ControlFlowTok{if} \OperatorTok{(}\NormalTok{k}\OperatorTok{.}\NormalTok{col }\OperatorTok{==}\NormalTok{ col}\OperatorTok{)} \ControlFlowTok{return}\NormalTok{ k}\OperatorTok{.}\NormalTok{asc }\OperatorTok{?}\NormalTok{ SortDirection}\OperatorTok{::}\NormalTok{Ascending }\OperatorTok{:}\NormalTok{ SortDirection}\OperatorTok{::}\NormalTok{Descending}\OperatorTok{;}
+    \ControlFlowTok{return}\NormalTok{ SortDirection}\OperatorTok{::}\NormalTok{None}\OperatorTok{;}
+\OperatorTok{\}}
+
+\DataTypeTok{int}\NormalTok{ SearchController}\OperatorTok{::}\NormalTok{sort\_priority}\OperatorTok{(}\NormalTok{SortColumn col}\OperatorTok{)} \AttributeTok{const} \OperatorTok{\{}
+    \ControlFlowTok{for} \OperatorTok{(}\DataTypeTok{size\_t}\NormalTok{ i }\OperatorTok{=} \DecValTok{0}\OperatorTok{;}\NormalTok{ i }\OperatorTok{\textless{}} \VariableTok{sort\_keys\_}\OperatorTok{.}\NormalTok{size}\OperatorTok{();}\NormalTok{ i}\OperatorTok{++)}
+        \ControlFlowTok{if} \OperatorTok{(}\VariableTok{sort\_keys\_}\OperatorTok{[}\NormalTok{i}\OperatorTok{].}\NormalTok{col }\OperatorTok{==}\NormalTok{ col}\OperatorTok{)} \ControlFlowTok{return} \OperatorTok{(}\DataTypeTok{int}\OperatorTok{)}\NormalTok{i}\OperatorTok{;}
+    \ControlFlowTok{return} \OperatorTok{{-}}\DecValTok{1}\OperatorTok{;}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+Replace the trailing \texttt{applySort()} member function:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{void}\NormalTok{ SearchController}\OperatorTok{::}\NormalTok{applySort}\OperatorTok{()} \OperatorTok{\{}
+    \ControlFlowTok{if} \OperatorTok{(}\VariableTok{sort\_col\_} \OperatorTok{==}\NormalTok{ SortColumn}\OperatorTok{::}\NormalTok{None}\OperatorTok{)} \ControlFlowTok{return}\OperatorTok{;}
+    \DataTypeTok{bool}\NormalTok{ asc }\OperatorTok{=} \VariableTok{sort\_asc\_}\OperatorTok{;}
+    \BuiltInTok{std::}\NormalTok{stable\_sort}\OperatorTok{(}\VariableTok{results\_}\OperatorTok{.}\NormalTok{begin}\OperatorTok{(),} \VariableTok{results\_}\OperatorTok{.}\NormalTok{end}\OperatorTok{(),}
+        \OperatorTok{[\&](}\AttributeTok{const}\NormalTok{ query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\&}\NormalTok{ a}\OperatorTok{,} \AttributeTok{const}\NormalTok{ query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\&}\NormalTok{ b}\OperatorTok{)} \OperatorTok{\{}
+            \ControlFlowTok{return}\NormalTok{ asc }\OperatorTok{?}\NormalTok{ LessAt}\OperatorTok{(}\VariableTok{sort\_col\_}\OperatorTok{,}\NormalTok{ a}\OperatorTok{,}\NormalTok{ b}\OperatorTok{)} \OperatorTok{:}\NormalTok{ LessAt}\OperatorTok{(}\VariableTok{sort\_col\_}\OperatorTok{,}\NormalTok{ b}\OperatorTok{,}\NormalTok{ a}\OperatorTok{);}
+        \OperatorTok{\});}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+with the two free functions (still inside \texttt{namespace\ search}, outside the anonymous namespace so they\textquotesingle re externally callable, but placed right after the anonymous namespace closes since they use \texttt{LessAt}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\DataTypeTok{void}\NormalTok{ CycleSortKey}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}\&}\NormalTok{ keys}\OperatorTok{,}\NormalTok{ SortColumn col}\OperatorTok{)} \OperatorTok{\{}
+    \KeywordTok{auto}\NormalTok{ it }\OperatorTok{=} \BuiltInTok{std::}\NormalTok{find\_if}\OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{begin}\OperatorTok{(),}\NormalTok{ keys}\OperatorTok{.}\NormalTok{end}\OperatorTok{(),}
+                           \OperatorTok{[}\NormalTok{col}\OperatorTok{](}\AttributeTok{const}\NormalTok{ SortKey}\OperatorTok{\&}\NormalTok{ k}\OperatorTok{)} \OperatorTok{\{} \ControlFlowTok{return}\NormalTok{ k}\OperatorTok{.}\NormalTok{col }\OperatorTok{==}\NormalTok{ col}\OperatorTok{;} \OperatorTok{\});}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{it }\OperatorTok{==}\NormalTok{ keys}\OperatorTok{.}\NormalTok{end}\OperatorTok{())}\NormalTok{      keys}\OperatorTok{.}\NormalTok{push\_back}\OperatorTok{(\{}\NormalTok{col}\OperatorTok{,} \KeywordTok{true}\OperatorTok{\});}
+    \ControlFlowTok{else} \ControlFlowTok{if} \OperatorTok{(}\NormalTok{it}\OperatorTok{{-}\textgreater{}}\NormalTok{asc}\OperatorTok{)}\NormalTok{          it}\OperatorTok{{-}\textgreater{}}\NormalTok{asc }\OperatorTok{=} \KeywordTok{false}\OperatorTok{;}
+    \ControlFlowTok{else}\NormalTok{                        keys}\OperatorTok{.}\NormalTok{erase}\OperatorTok{(}\NormalTok{it}\OperatorTok{);}
+\OperatorTok{\}}
+
+\DataTypeTok{void}\NormalTok{ ApplySort}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\textgreater{}\&}\NormalTok{ results}\OperatorTok{,} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\NormalTok{SortKey}\OperatorTok{\textgreater{}\&}\NormalTok{ keys}\OperatorTok{)} \OperatorTok{\{}
+    \ControlFlowTok{if} \OperatorTok{(}\NormalTok{keys}\OperatorTok{.}\NormalTok{empty}\OperatorTok{())} \ControlFlowTok{return}\OperatorTok{;}
+    \BuiltInTok{std::}\NormalTok{stable\_sort}\OperatorTok{(}\NormalTok{results}\OperatorTok{.}\NormalTok{begin}\OperatorTok{(),}\NormalTok{ results}\OperatorTok{.}\NormalTok{end}\OperatorTok{(),}
+        \OperatorTok{[\&](}\AttributeTok{const}\NormalTok{ query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\&}\NormalTok{ a}\OperatorTok{,} \AttributeTok{const}\NormalTok{ query\_dsl}\OperatorTok{::}\NormalTok{SearchResult}\OperatorTok{\&}\NormalTok{ b}\OperatorTok{)} \OperatorTok{\{}
+            \ControlFlowTok{for} \OperatorTok{(}\AttributeTok{const} \KeywordTok{auto}\OperatorTok{\&}\NormalTok{ key }\OperatorTok{:}\NormalTok{ keys}\OperatorTok{)} \OperatorTok{\{}
+                \DataTypeTok{bool}\NormalTok{ ab }\OperatorTok{=}\NormalTok{ LessAt}\OperatorTok{(}\NormalTok{key}\OperatorTok{.}\NormalTok{col}\OperatorTok{,}\NormalTok{ a}\OperatorTok{,}\NormalTok{ b}\OperatorTok{);}
+                \DataTypeTok{bool}\NormalTok{ ba }\OperatorTok{=}\NormalTok{ LessAt}\OperatorTok{(}\NormalTok{key}\OperatorTok{.}\NormalTok{col}\OperatorTok{,}\NormalTok{ b}\OperatorTok{,}\NormalTok{ a}\OperatorTok{);}
+                \ControlFlowTok{if} \OperatorTok{(}\NormalTok{ab }\OperatorTok{==}\NormalTok{ ba}\OperatorTok{)} \ControlFlowTok{continue}\OperatorTok{;}  \CommentTok{// tied under this key — fall through to the next}
+                \ControlFlowTok{return}\NormalTok{ key}\OperatorTok{.}\NormalTok{asc }\OperatorTok{?}\NormalTok{ ab }\OperatorTok{:}\NormalTok{ ba}\OperatorTok{;}
+            \OperatorTok{\}}
+            \ControlFlowTok{return} \KeywordTok{false}\OperatorTok{;}  \CommentTok{// equal under every key}
+        \OperatorTok{\});}
+\OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 5: Build and run to verify all assertions pass}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\ExtensionTok{build/linux\_native/gui/streamer\_gui} \AttributeTok{{-}{-}selftest}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: \texttt{selftest:\ ok\ (\textless{}N\textgreater{}\ assertions)}, no \texttt{FAIL} lines. (This will also surface any remaining caller of the removed \texttt{sort\_column()}/\texttt{sort\_ascending()} accessors as a compile error --- that\textquotesingle s Task 3.)
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 6: Commit}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{git}\NormalTok{ add gui/src/search\_controller.hh gui/src/search\_controller.cc gui/src/gui\_main.cc}
+\FunctionTok{git}\NormalTok{ commit }\AttributeTok{{-}m} \StringTok{"gui: multi{-}column stacked sort (CycleSortKey/ApplySort)"}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{Task 3: Wire the results table to the sort stack + secondary-key rank badges}\label{task-3-wire-the-results-table-to-the-sort-stack--secondary-key-rank-badges}
+
+\textbf{Files:}
+
+\begin{itemize}
+\tightlist
+\item
+  Modify: \texttt{gui/src/views.cc:231-235} (pass the primary key to \texttt{drawSortableTable})
+\item
+  Modify: \texttt{gui/src/views.cc} (draw rank badges for secondary keys, inside the existing header-hit-rects block at \texttt{views.cc:239-258})
+\end{itemize}
+
+\textbf{Interfaces:}
+
+\begin{itemize}
+\tightlist
+\item
+  Consumes: \texttt{search::SortKey}, \texttt{SearchController::sort\_keys()} (Task 2).
+\item
+  Produces: nothing further downstream.
+\end{itemize}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 1: Fix the compile error left by Task 2}
+\end{itemize}
+
+\texttt{gui/src/views.cc:231-235} currently reads:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \DataTypeTok{int}\NormalTok{ rowCount }\OperatorTok{=} \OperatorTok{(}\DataTypeTok{int}\OperatorTok{)}\NormalTok{ctl}\OperatorTok{.}\NormalTok{results}\OperatorTok{().}\NormalTok{size}\OperatorTok{();}
+    \KeywordTok{auto}\NormalTok{ cellFn }\OperatorTok{=} \OperatorTok{[\&}\NormalTok{ctl}\OperatorTok{](}\DataTypeTok{int}\NormalTok{ row}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ col}\OperatorTok{)} \OperatorTok{\{} \ControlFlowTok{return}\NormalTok{ cellForResult}\OperatorTok{(}\NormalTok{ctl}\OperatorTok{,}\NormalTok{ row}\OperatorTok{,}\NormalTok{ col}\OperatorTok{);} \OperatorTok{\};}
+    \KeywordTok{auto}\NormalTok{ visibleRows }\OperatorTok{=}\NormalTok{ widgets}\OperatorTok{::}\NormalTok{drawSortableTable}\OperatorTok{(}
+\NormalTok{        c}\OperatorTok{,}\NormalTok{ tableArea}\OperatorTok{,}\NormalTok{ cols}\OperatorTok{,}\NormalTok{ cellFn}\OperatorTok{,}\NormalTok{ rowCount}\OperatorTok{,}
+\NormalTok{        indexForSortColumn}\OperatorTok{(}\NormalTok{ctl}\OperatorTok{.}\NormalTok{sort\_column}\OperatorTok{()),}\NormalTok{ ctl}\OperatorTok{.}\NormalTok{sort\_ascending}\OperatorTok{(),}
+\NormalTok{        tableScrollPx}\OperatorTok{,}\NormalTok{ rowH}\OperatorTok{,}\NormalTok{ hoverRow}\OperatorTok{,}\NormalTok{ hoverHeaderCol}\OperatorTok{,}\NormalTok{ tstyle}\OperatorTok{,}
+\NormalTok{        kCellFit}\OperatorTok{,} \OperatorTok{\&}\NormalTok{table}\OperatorTok{.}\NormalTok{columnWidthsPx}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+Replace with:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+    \DataTypeTok{int}\NormalTok{ rowCount }\OperatorTok{=} \OperatorTok{(}\DataTypeTok{int}\OperatorTok{)}\NormalTok{ctl}\OperatorTok{.}\NormalTok{results}\OperatorTok{().}\NormalTok{size}\OperatorTok{();}
+    \KeywordTok{auto}\NormalTok{ cellFn }\OperatorTok{=} \OperatorTok{[\&}\NormalTok{ctl}\OperatorTok{](}\DataTypeTok{int}\NormalTok{ row}\OperatorTok{,} \DataTypeTok{int}\NormalTok{ col}\OperatorTok{)} \OperatorTok{\{} \ControlFlowTok{return}\NormalTok{ cellForResult}\OperatorTok{(}\NormalTok{ctl}\OperatorTok{,}\NormalTok{ row}\OperatorTok{,}\NormalTok{ col}\OperatorTok{);} \OperatorTok{\};}
+
+    \CommentTok{// The widget only knows how to draw a glyph for one column — pass it}
+    \CommentTok{// the primary (highest{-}priority) sort key, same as the single{-}column}
+    \CommentTok{// behavior this replaces. Secondary keys get their own rank badge below,}
+    \CommentTok{// drawn directly by this file against the widget\textquotesingle{}s header rects.}
+    \DataTypeTok{int}\NormalTok{ primaryIdx }\OperatorTok{=} \OperatorTok{{-}}\DecValTok{1}\OperatorTok{;}
+    \DataTypeTok{bool}\NormalTok{ primaryAsc }\OperatorTok{=} \KeywordTok{true}\OperatorTok{;}
+    \ControlFlowTok{if} \OperatorTok{(!}\NormalTok{ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{().}\NormalTok{empty}\OperatorTok{())} \OperatorTok{\{}
+\NormalTok{        primaryIdx }\OperatorTok{=}\NormalTok{ indexForSortColumn}\OperatorTok{(}\NormalTok{ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{()[}\DecValTok{0}\OperatorTok{].}\NormalTok{col}\OperatorTok{);}
+\NormalTok{        primaryAsc }\OperatorTok{=}\NormalTok{ ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{()[}\DecValTok{0}\OperatorTok{].}\NormalTok{asc}\OperatorTok{;}
+    \OperatorTok{\}}
+    \KeywordTok{auto}\NormalTok{ visibleRows }\OperatorTok{=}\NormalTok{ widgets}\OperatorTok{::}\NormalTok{drawSortableTable}\OperatorTok{(}
+\NormalTok{        c}\OperatorTok{,}\NormalTok{ tableArea}\OperatorTok{,}\NormalTok{ cols}\OperatorTok{,}\NormalTok{ cellFn}\OperatorTok{,}\NormalTok{ rowCount}\OperatorTok{,}
+\NormalTok{        primaryIdx}\OperatorTok{,}\NormalTok{ primaryAsc}\OperatorTok{,}
+\NormalTok{        tableScrollPx}\OperatorTok{,}\NormalTok{ rowH}\OperatorTok{,}\NormalTok{ hoverRow}\OperatorTok{,}\NormalTok{ hoverHeaderCol}\OperatorTok{,}\NormalTok{ tstyle}\OperatorTok{,}
+\NormalTok{        kCellFit}\OperatorTok{,} \OperatorTok{\&}\NormalTok{table}\OperatorTok{.}\NormalTok{columnWidthsPx}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 2: Build to verify it compiles clean}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: no errors (the \texttt{sort\_column()}/\texttt{sort\_ascending()} compile error from Task 2 is now gone).
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 3: Run the selftest to confirm no regression}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{build/linux\_native/gui/streamer\_gui} \AttributeTok{{-}{-}selftest}
+\end{Highlighting}
+\end{Shaded}
+
+Expected: \texttt{selftest:\ ok\ (\textless{}N\textgreater{}\ assertions)} --- unchanged from Task 2\textquotesingle s run (this task adds no new pure-logic assertions; the badge drawing is visual-only, verified in Step 5).
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 4: Add secondary-key rank badges}
+\end{itemize}
+
+In \texttt{gui/src/views.cc}, inside the existing block that computes \texttt{liveCols} for the resize indicator and header hit-rects (\texttt{views.cc:239-258}), add the badge loop right after the header-hit-rects \texttt{for} loop and before the block\textquotesingle s closing \texttt{\}}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+        \CommentTok{// Rank badges for secondary sort keys: the widget drew a glyph only}
+        \CommentTok{// for the primary key above, so any additional active columns get a}
+        \CommentTok{// small "2"/"3".../direction{-}triangle drawn directly here, against}
+        \CommentTok{// the same header rects — no changes to the vendored widget.}
+        \ControlFlowTok{if} \OperatorTok{(}\NormalTok{ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{().}\NormalTok{size}\OperatorTok{()} \OperatorTok{\textgreater{}} \DecValTok{1}\OperatorTok{)} \OperatorTok{\{}
+            \DataTypeTok{float}\NormalTok{ badgeSize }\OperatorTok{=}\NormalTok{ rowH }\OperatorTok{*} \FloatTok{0.28}\BuiltInTok{f}\OperatorTok{;}
+            \ControlFlowTok{for} \OperatorTok{(}\DataTypeTok{size\_t}\NormalTok{ rank }\OperatorTok{=} \DecValTok{1}\OperatorTok{;}\NormalTok{ rank }\OperatorTok{\textless{}}\NormalTok{ ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{().}\NormalTok{size}\OperatorTok{();}\NormalTok{ rank}\OperatorTok{++)} \OperatorTok{\{}
+                \AttributeTok{const} \KeywordTok{auto}\OperatorTok{\&}\NormalTok{ key }\OperatorTok{=}\NormalTok{ ctl}\OperatorTok{.}\NormalTok{sort\_keys}\OperatorTok{()[}\NormalTok{rank}\OperatorTok{];}
+                \DataTypeTok{int}\NormalTok{ idx }\OperatorTok{=}\NormalTok{ indexForSortColumn}\OperatorTok{(}\NormalTok{key}\OperatorTok{.}\NormalTok{col}\OperatorTok{);}
+                \ControlFlowTok{if} \OperatorTok{(}\NormalTok{idx }\OperatorTok{\textless{}} \DecValTok{0} \OperatorTok{||} \OperatorTok{(}\DataTypeTok{size\_t}\OperatorTok{)}\NormalTok{idx }\OperatorTok{\textgreater{}=}\NormalTok{ liveCols}\OperatorTok{.}\NormalTok{size}\OperatorTok{())} \ControlFlowTok{continue}\OperatorTok{;}
+                \AttributeTok{const}\NormalTok{ Rect}\OperatorTok{\&}\NormalTok{ hc }\OperatorTok{=}\NormalTok{ liveCols}\OperatorTok{[(}\DataTypeTok{size\_t}\OperatorTok{)}\NormalTok{idx}\OperatorTok{];}
+
+                \DataTypeTok{float}\NormalTok{ bx }\OperatorTok{=}\NormalTok{ hc}\OperatorTok{.}\NormalTok{x }\OperatorTok{+}\NormalTok{ hc}\OperatorTok{.}\NormalTok{w }\OperatorTok{{-}}\NormalTok{ rowH }\OperatorTok{*} \FloatTok{0.75}\BuiltInTok{f}\OperatorTok{;}
+                \DataTypeTok{float}\NormalTok{ by }\OperatorTok{=}\NormalTok{ hc}\OperatorTok{.}\NormalTok{y }\OperatorTok{+} \OperatorTok{(}\NormalTok{hc}\OperatorTok{.}\NormalTok{h }\OperatorTok{{-}}\NormalTok{ badgeSize}\OperatorTok{)} \OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{;}
+\NormalTok{                c}\OperatorTok{.}\NormalTok{text}\OperatorTok{(}\BuiltInTok{std::}\NormalTok{to\_string}\OperatorTok{(}\NormalTok{rank }\OperatorTok{+} \DecValTok{1}\OperatorTok{),}\NormalTok{ bx}\OperatorTok{,}\NormalTok{ by}\OperatorTok{,}\NormalTok{ badgeSize}\OperatorTok{,}\NormalTok{ theme}\OperatorTok{::}\NormalTok{kAccent}\OperatorTok{);}
+
+                \DataTypeTok{float}\NormalTok{ cx }\OperatorTok{=}\NormalTok{ hc}\OperatorTok{.}\NormalTok{x }\OperatorTok{+}\NormalTok{ hc}\OperatorTok{.}\NormalTok{w }\OperatorTok{{-}}\NormalTok{ rowH }\OperatorTok{*} \FloatTok{0.18}\BuiltInTok{f}\OperatorTok{;}
+                \DataTypeTok{float}\NormalTok{ cy }\OperatorTok{=}\NormalTok{ hc}\OperatorTok{.}\NormalTok{y }\OperatorTok{+}\NormalTok{ hc}\OperatorTok{.}\NormalTok{h }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{;}
+                \DataTypeTok{float}\NormalTok{ aw }\OperatorTok{=}\NormalTok{ rowH }\OperatorTok{*} \FloatTok{0.09}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ ah }\OperatorTok{=}\NormalTok{ rowH }\OperatorTok{*} \FloatTok{0.11}\BuiltInTok{f}\OperatorTok{;}
+                \ControlFlowTok{if} \OperatorTok{(}\NormalTok{key}\OperatorTok{.}\NormalTok{asc}\OperatorTok{)}
+\NormalTok{                    c}\OperatorTok{.}\NormalTok{triangle}\OperatorTok{(}\NormalTok{cx }\OperatorTok{{-}}\NormalTok{ aw}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{+}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ cx }\OperatorTok{+}\NormalTok{ aw}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{+}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ cx}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{{-}}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ theme}\OperatorTok{::}\NormalTok{kAccent}\OperatorTok{);}
+                \ControlFlowTok{else}
+\NormalTok{                    c}\OperatorTok{.}\NormalTok{triangle}\OperatorTok{(}\NormalTok{cx }\OperatorTok{{-}}\NormalTok{ aw}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{{-}}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ cx }\OperatorTok{+}\NormalTok{ aw}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{{-}}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ cx}\OperatorTok{,}\NormalTok{ cy }\OperatorTok{+}\NormalTok{ ah }\OperatorTok{*} \FloatTok{0.5}\BuiltInTok{f}\OperatorTok{,}\NormalTok{ theme}\OperatorTok{::}\NormalTok{kAccent}\OperatorTok{);}
+            \OperatorTok{\}}
+        \OperatorTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 5: Build, then visually verify with the \texttt{run} skill}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cmake} \AttributeTok{{-}{-}build}\NormalTok{ build/linux\_native }\AttributeTok{{-}{-}target}\NormalTok{ streamer\_gui }\AttributeTok{{-}j}\VariableTok{$(}\FunctionTok{nproc}\VariableTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Then use the project\textquotesingle s \texttt{run} skill to launch \texttt{build/linux\_native/gui/streamer\_gui}, run a search, click "Artist" then "Duration" in the results header, and confirm: rows stay grouped by artist while ordered by duration within each group, the Artist column shows the primary glyph, and the Duration column shows a small "2" badge with its own direction triangle. Click Artist two more times (descending, then cleared) and confirm Duration is promoted to the sole/primary glyph with no badge. This is a real Vulkan/Wayland window --- there is a live \texttt{WAYLAND\_DISPLAY} in this environment, so it can actually be launched and driven, not just compiled.
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  \textbf{Step 6: Commit}
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{git}\NormalTok{ add gui/src/views.cc}
+\FunctionTok{git}\NormalTok{ commit }\AttributeTok{{-}m} \StringTok{"gui: wire results table to the multi{-}column sort stack"}
+\end{Highlighting}
+\end{Shaded}
+
+
+\end{document}

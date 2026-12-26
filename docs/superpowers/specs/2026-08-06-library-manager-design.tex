@@ -1,0 +1,223 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Library manager --- design}\label{library-manager--design}
+
+Date: 2026-08-06
+
+\subsection{Problem}\label{problem}
+
+\texttt{library.db} records every downloaded album, but nothing can remove one. The
+only way to reclaim space today is to delete directories by hand and then run
+\texttt{streamer\ library\ scan} to prune the rows. There is also no way to \emph{see} the
+library: covers are on disk at \texttt{\textless{}root\textgreater{}/\textless{}country\textgreater{}/\textless{}album\_id\textgreater{}/cover.jpg} and
+never rendered anywhere.
+
+\subsection{Scope}\label{scope}
+
+A third GUI screen (\texttt{Screen::Library}) beside Search and Settings:
+
+\begin{itemize}
+\tightlist
+\item
+  A scrolling grid of album tiles, each showing its real cover art.
+\item
+  Albums with no readable \texttt{cover.jpg} show a solid \texttt{\#000000} tile with a
+  centered "No artwork" message, so a missing cover is visibly deliberate
+  rather than a rendering bug.
+\item
+  Click to toggle selection; a Delete button acts on the selection.
+\item
+  Deleting removes both the files on disk and the catalog rows --- a row-only
+  delete would be re-adopted by the next \texttt{library\ scan}, so it would not
+  stick.
+\item
+  A modal confirm lists the albums and the total size before anything is
+  unlinked.
+\end{itemize}
+
+Out of scope for this iteration: per-track deletion, a trash/undo directory,
+editing metadata.
+
+\subsection{\texorpdfstring{Data layer (\texttt{src/library.hh} / \texttt{.cpp})}{Data layer (src/library.hh / .cpp)}}\label{data-layer-srclibraryhh--cpp}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{struct}\NormalTok{ DeleteReport }\OperatorTok{\{}
+    \DataTypeTok{int}\NormalTok{     files\_removed  }\OperatorTok{=} \DecValTok{0}\OperatorTok{;}   \CommentTok{// audio files unlinked}
+    \DataTypeTok{int}\NormalTok{     assets\_removed }\OperatorTok{=} \DecValTok{0}\OperatorTok{;}   \CommentTok{// cover.jpg / booklet.pdf / album\_description.txt}
+    \DataTypeTok{int64\_t}\NormalTok{ bytes\_freed    }\OperatorTok{=} \DecValTok{0}\OperatorTok{;}
+    \BuiltInTok{std::}\NormalTok{vector}\OperatorTok{\textless{}}\BuiltInTok{std::}\NormalTok{string}\OperatorTok{\textgreater{}}\NormalTok{ failed}\OperatorTok{;}  \CommentTok{// paths that would not unlink}
+    \DataTypeTok{bool}\NormalTok{    rows\_removed   }\OperatorTok{=} \KeywordTok{false}\OperatorTok{;}
+\OperatorTok{\};}
+
+\NormalTok{DeleteReport delete\_album}\OperatorTok{(}\AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&}\NormalTok{ root}\OperatorTok{,} \AttributeTok{const} \BuiltInTok{std::}\NormalTok{string}\OperatorTok{\&}\NormalTok{ album\_id}\OperatorTok{,}
+                          \DataTypeTok{bool}\NormalTok{ dry\_run }\OperatorTok{=} \KeywordTok{false}\OperatorTok{);}
+\end{Highlighting}
+\end{Shaded}
+
+Three properties this holds to:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Never a recursive delete of a path.} It unlinks exactly the files the
+  catalog lists for the album (\texttt{files} + \texttt{assets} rows), then \texttt{rmdir}s the
+  album directory only if it came out empty. A stray file placed in there
+  survives, and an empty or corrupt catalog cannot be talked into removing a
+  directory it does not understand.
+\item
+  \textbf{Rows are deleted in one transaction, after the unlinks.} If unlinking
+  fails halfway, the catalog still reflects what is actually on disk.
+  Deleted: \texttt{files}, \texttt{assets}, \texttt{tracks}, \texttt{album\_artists}, \texttt{albums} for that
+  id. \texttt{artists} / \texttt{labels} / \texttt{genres} are shared and stay.
+\item
+  \textbf{Failures are reported, not swallowed.} The rest of \texttt{library.cpp}
+  deliberately never throws, because a catalog hiccup must not lose a
+  finished download. Here the user asked for something to be gone, so a
+  silent failure is the wrong answer.
+\end{enumerate}
+
+\texttt{AlbumEntry} grows three fields the grid needs and nothing currently supplies:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{country} --- the path segment, needed to locate the album directory.
+\item
+  \texttt{cover\_path} --- relative path of the \texttt{cover} asset, empty when absent.
+\item
+  \texttt{bytes\_on\_disk} --- summed \texttt{files.bytes}, so the confirm dialog can state the
+  size and \texttt{library\ list} gets it for free.
+\end{itemize}
+
+\subsection{GUI layer}\label{gui-layer}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{gui/src/library\_controller.\{hh,cc\}} --- state and decisions: album list
+  loaded from \texttt{library::list\_albums}, the selection set, the cover texture
+  cache, delete dispatch, and the resulting status line. No drawing.
+\item
+  \texttt{gui/src/library\_view.\{hh,cc\}} --- drawing only, mirroring the
+  Controller/View split \texttt{views.hh} already documents. A new file rather than
+  growing \texttt{views.cc}, which is already 545 lines covering two screens.
+\item
+  \texttt{gui\_main.cc} gains \texttt{Screen::Library}, a third nav entry, and hit dispatch
+  in a \texttt{LibraryAction} range distinct from the existing ones.
+\end{itemize}
+
+\textbf{Cover textures} load lazily, only for tiles currently on screen, via
+\texttt{createTextureFromImageFile()} decoded at tile resolution. The cache is capped
+(64 textures) and evicted least-recently-drawn, so a library of thousands of
+albums does not exhaust VRAM. A decode failure is cached as a negative result
+so a broken JPEG is not retried every frame.
+
+\textbf{Deletion runs synchronously} on the frame thread. It is a handful of
+\texttt{unlink} calls per album; the download path, which is genuinely slow, is the
+one that needs a thread.
+
+\subsection{Testing}\label{testing}
+
+\texttt{gui\ -\/-selftest} already builds a throwaway \texttt{library.db} in a temp directory
+for the downloaded-ids check (\texttt{gui\_main.cc:261}). The same pattern covers
+deletion headlessly: record an album, create its files, \texttt{delete\_album}, then
+assert the files are gone, the rows are gone, and \texttt{bytes\_freed} is right ---
+plus a dry-run case that changes nothing and a case where a file is already
+missing.
+
+\end{document}
