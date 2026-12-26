@@ -12,4 +12,5 @@ Every project has three repositories: source (code and license only), tests and 
 \item \texttt{src-windows-streamer}: platform repository, mounted as a git submodule of \texttt{src-streamer} at \texttt{packaging/windows} (same path as before, so no build path changed).
 \end{itemize}
 To build a platform, initialise its submodule (\texttt{git submodule update --init <path>}) and build from that folder; a clone without submodules contains no code of other platforms.
+\paragraph{Windows status.} The author dropped Windows for now (2026-12-26). The \texttt{src-windows-*} repositories and folders stay as an \textbf{incomplete structure}: nothing there is built, tested or maintained, and nothing was deleted. Do not treat it as supported.
 \end{document}
