@@ -130,3 +130,5 @@ Done, verified with captures at 1600x1000 and 1280x720:
 \item Search field uses a short hint that fits; the region chip shows the real country (``Auto $\cdot$ XX''); unnamed accounts show \#N instead of ``?''.
 \end{itemize}
 Not done: downloads rows are rule-separated, not a full APA table; the phone layout was only checked in captures and the real phone was not reachable; Windows cannot be compiled here; \texttt{src\_linux\_Streamer} has no remote.
+
+Second review (captures of search, library, downloads, settings, sign-in at 1280x720 and phone search at 720x1640): the Year header was truncated on the phone (``Ye\ldots''); fixed by widening the Year and Time columns. Settings: the Download Dir field clips a very long path (widget behaviour, left as is). Still open: the spacing helpers in \texttt{theme.hh} are not yet used by every drawing, and Library/Downloads are not APA tables.
