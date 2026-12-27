@@ -348,4 +348,9 @@ Fields: \texttt{{[}settings{]}} (\texttt{download\_dir}, \texttt{quality}, \text
 
 Format IDs: mp3=5, flac=6, flac-hi=7, flac-ultra=27.
 
+
+\subsubsection{Interface decision (2026-12-27, Streamer only)}\label{ui-decision}
+
+The interface is \textbf{not} shared between desktop and phone: each platform repository draws its own, and \texttt{src\_Streamer} must hold no drawing code. Presenters (state and actions) stay in \texttt{src\_Streamer}. Parity rule: what one interface can do the other can do, unless technically impossible. Do not generalise this to other projects. Specification and sketches: \texttt{UI\_REDESIGN.tex}, \texttt{work\_Streamer/ui\_sketches}.
+
 \end{document}

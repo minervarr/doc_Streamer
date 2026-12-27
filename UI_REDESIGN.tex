@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{longtable}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{Streamer: interface redesign (one interface per platform)}
+\date{2026-12-27}
+\begin{document}
+\maketitle
+
+\section*{Decision}
+Streamer stops sharing one graphical interface between desktop and phone. Each platform draws its own, designed for how it is used: the phone for one thumb, the desktop for mouse and keyboard. What stays shared is everything that does not draw: the backend, the search language and the \emph{presenters} (the state and the actions behind every screen). This applies to Streamer only; the general rule of the author (``the interface is the same on desktop and phone'') is unchanged for the other projects.
+
+\textbf{Parity rule.} Whatever one platform can do, the other can do too, unless it is technically impossible. A capability is implemented once, in the presenter; each interface only decides how to show it. A feature that exists in one interface only is a bug, not a design.
+
+The original sketches are in \code{work\_Streamer/ui\_sketches} (\code{mobile.png}, \code{desktop.png}, \code{arch.png} and the \code{.py} that generate the \code{.svg}); this document is their written specification.
+
+\section*{Why}
+The old screen had five rows of controls (search, type, region, filters, help) before the first result, and the filter buttons were as large as the table. The program has two things that matter: \textbf{what the person has selected} (a summary) and \textbf{the table of what is available to select}. Everything else (filters, type, region, progress, navigation, help) is secondary: it shrinks or hides.
+
+\section*{Common principles (both platforms)}
+\begin{itemize}[nosep]
+\item One thin search row: the text field and a \emph{Filters} button with a counter of active groups. Nothing else above the results.
+\item Active filters are shown as small chips with an \code{x} under the field; one tap removes one. A \emph{Clear} link removes all.
+\item Filters never take a row of big buttons: they open a floating window (desktop) or a bottom sheet (phone) with small chips.
+\item Tabs for what to show (All, Albums, Tracks, Artists, Playlists) are plain text with an underline, not buttons.
+\item The selected rows are tinted green and have a check box. The \emph{selection summary} is always visible: how many, of which kind, total size and total time, and the Download button.
+\item Download progress is a thin bar inside the summary (and a queue view), never a separate zone.
+\item Smart search stays as written in \code{SMART\_SEARCH.tex}; the box accepts ``miles davis more than 3 min'' and every filter chip simply writes the same query.
+\item Palette: black background, dark grey panels (\#1e1e1e, \#2a2a2a), accent green (\#2edc6a), selected row \#12301d, dim text \#9a9a9a, hi-res badge outlined in green, errors red.
+\end{itemize}
+
+\section*{Filters (both platforms, same options)}
+\begin{longtable}{p{2.2cm}p{11cm}}
+Length & Any, under 3 min, 3--5, 5--10, over 10 min\\
+Years & Any, 2020s, 2010s, 2000s, 1990s, older\\
+Quality & Any, Hi-Res\\
+Content & Any, clean only, explicit only\\
+Show & Smart, Albums, Tracks, Artists, Playlists (desktop: in the floating window and as tabs; phone: only as tabs)\\
+Region & Auto, All, then one per configured account (e.g.\ FR, NZ)
+\end{longtable}
+Buttons join the typed text as ordinary filters in parentheses (see \code{SearchController::effective\_query}).
+
+\section*{Phone (portrait), six screens}
+Touch targets are at least 48 px. Bottom navigation with three tabs: Search, Library, Downloads. Sheets rise from the bottom with a grab handle.
+\begin{enumerate}[nosep]
+\item \textbf{First start.} Centred green circle logo with ``S'', name, ``Sign in with your Qobuz account'', e-mail field, masked password field, green \emph{Sign in} button, link ``Advanced: use app id / secret'', line ``You sign in once. Streamer remembers the session.''
+\item \textbf{Search, empty.} Search field and a settings-style Filters button. ``Recent'' list (clock icon, text, an arrow that copies the entry into the field). ``You can just say it'': tappable examples (3 min, more than 5 minutes, since 2010, hires, no explicit, between 3 and 5 min). Footnote that names, accents and punctuation work (Jay-Z, AC/DC, Lu\'isa Sonza).
+\item \textbf{Results and selection.} Field plus Filters button with a green counter badge. Chips row. Tabs with the result count at the right. Rows of two lines: title (bold) and ``artist \textperiodcentered{} album'', duration at the right, Hi-Res badge below it, check box at the left. A fixed selection bar above the navigation: ``3 selected'', ``1.2 GB \textperiodcentered{} 61 min'' with an expand arrow, the green \emph{Download} button, and a thin progress bar.
+\item \textbf{Filters sheet.} Dimmed results behind. Title, \emph{Clear all}, the groups Length, Years, Quality, Content, Region with small chips (the selected one green), and a green full-width button ``Show 48 results''.
+\item \textbf{Selection sheet} (the bar expanded). ``3 selected'', ``2 albums \textperiodcentered{} 1 track'', \emph{Clear}; one card per item with a name, a detail line (kind, tracks, time, size) and an \code{x}; total; quality drop-down; ``Save to'' folder; full-width green \emph{Download 3}.
+\item \textbf{Downloads and library.} Tabs Downloading / Library. Cards with a cover placeholder, name, quality and progress (``3 of 5'' with a bar), waiting items, ``Finished today'' with a green check. Tapping a finished item opens its folder.
+\end{enumerate}
+
+\section*{Desktop (landscape), main windows}
+Mouse and keyboard first. A left sidebar with names (Search, Library, Downloads, Settings) and, at its foot, the region/account (``NZ \textperiodcentered{} Auto'') always visible. A status bar at the bottom with the download queue (``Downloading 2 of 3 \textperiodcentered{} Kind of Blue \textperiodcentered{} 64 \% \textperiodcentered{} 4.2 MB/s'') and the shortcut hints.
+\begin{enumerate}[nosep]
+\item \textbf{Search (main).} Field (with the hint \code{Ctrl+K}) and Filters button; chips; tabs; a wide table with sortable header: check, Title, Artist, Album, Year, Time, Quality badge. To the right a fixed \textbf{selection panel} (about 320 px): ``Your selection'', counts, one card per item with \code{x}, total, quality, save-to folder, and \emph{Download 3 (Enter)}.
+\item \textbf{Filters window.} A floating panel anchored to the Filters button with every group of the table above plus \emph{Clear all} and \emph{Done}.
+\item \textbf{Library.} Filter field, \emph{Open folder}, table (Title, Artist, Album, Quality, Size, Downloaded). Right click on a row: Open folder, Play in default app, Copy path, Re-download, Remove from library (red).
+\item \textbf{Sign in.} Small centred window with the same content as the phone's first screen.
+\end{enumerate}
+\textbf{Keyboard:} \code{Ctrl+K} focus search, Space mark, Enter download, \code{Ctrl+A} select all, Esc clear. Right click on result rows and library rows.
+
+\section*{Parity table (what the phone does instead of the desktop gesture)}
+\begin{longtable}{p{5cm}p{8.5cm}}
+Desktop & Phone\\
+Selection side panel & Fixed bar that expands into a sheet\\
+Floating filters window & Bottom sheet\\
+Right-click menu & Long press on a row (same entries)\\
+\code{Ctrl+K}, Space, Enter, \code{Ctrl+A} & Tap the field, tap the check, Download button, ``Select all'' in the tab bar menu\\
+Status bar queue & Downloads tab and the bar's progress line\\
+Wide sortable table & Sort menu in the tab row (same keys)\\
+Sidebar region/account & Region chip in the Filters sheet, account in Settings
+\end{longtable}
+A new capability is not done until both columns exist (or the impossibility is recorded in \code{ESSENCE.tex}).
+
+\section*{Code layout}
+\begin{description}[nosep]
+\item[\code{src\_Streamer} (essential)] \code{streamer\_core} (accounts, download, library, history, search, URL); \code{query\_dsl}, \code{duration}; and the \textbf{presenters}, moved out of \code{gui/}: \code{SearchController}, \code{LibraryController}, \code{SettingsController}, plus new ones for the selection summary and the download queue, and the interface texts in English and Spanish in one place. No pixels, no window, no pointer coordinates.
+\item[leaves \code{src\_Streamer}] \code{gui/} as a whole (views, theme, widgets, window, \code{gui\_main.cc}), \code{third\_party/src\_VkCanvasLbLaw} and its font engine, fonts and icons.
+\item[\code{src\_linux\_Streamer}, \code{src\_windows\_Streamer}] The desktop interface. Decision (author's rule, copy and paste is cheaper than a repo): each keeps its own copy of the desktop views; the Windows one starts as a copy of the Linux one.
+\item[\code{src\_android\_Streamer}] The phone interface.
+\item[\code{test\_Streamer}] Tests of the presenters (headless, no window), the CLI, the capture tool.
+\end{description}
+
+\section*{Work order}
+\begin{enumerate}[nosep]
+\item Record the decision in \code{ESSENCE.tex} and \code{CLAUDE.tex}. (done with this document)
+\item Move \code{SearchController}, \code{LibraryController}, \code{SettingsController} to \code{src/}, free of any graphics, and test them headless.
+\item Move the current interface unchanged to \code{src\_linux\_Streamer}; it must look and behave as before.
+\item Build the new presenters (selection summary, download queue, interface texts, recent searches) with tests.
+\item Redesign the desktop interface as specified; then the phone interface.
+\item Remove everything graphical from \code{src\_Streamer}; \code{clangd-ready check}; update \code{ESSENCE.tex} and the docs.
+\end{enumerate}
+\end{document}
