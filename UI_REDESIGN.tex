@@ -151,3 +151,5 @@ Review of the real-phone screens: the empty-search example line overflowed on th
 Spacing scale: the two commonest paddings (\texttt{rowH*0.25} and \texttt{rowH*0.5}) are now \texttt{theme::gap(rowH)} and \texttt{theme::pad(rowH)} in all three interface copies (65 uses); the values are identical, checked by comparing 10 captures (5 screens, desktop 1280x720 and phone 720x1640) byte for byte before and after. Other paddings are still fractions of \texttt{rowH}.
 
 Fixed the faint marks at the edge of the empty search screen: the empty state covers the (empty) table, and that cover now extends a little beyond the table so its antialiased rules leave nothing behind.
+
+Second spacing pass: paddings of 0.2, 0.3 and 0.35 of \texttt{rowH} outside text calls now use \texttt{theme::gap(rowH)} (105 lines in the three interface copies); this moves things by one or two pixels, checked on the 10 captures (no overflow, no overlap). Remaining literal paddings are the ones tied to a specific control size (heights and widths), which are not paddings.
