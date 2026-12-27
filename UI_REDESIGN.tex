@@ -119,3 +119,14 @@ Finish the Streamer redesign specified in this document until all of the followi
 \item Everything on \code{main}, documented in \code{.tex}, committed with \code{git\_wrapper} and pushed in dependency order; the memory file is updated.
 \end{enumerate}
 \end{document}
+
+\section{Polish pass (2026-12-27)}
+Done, verified with captures at 1600x1000 and 1280x720:
+\begin{itemize}
+\item Results table in APA style (\texttt{table\_apa.cc}): three horizontal rules, bold header with sort arrow, text left, Year/Time/Size right-aligned, no cell backgrounds, faint tint for selected/hovered rows.
+\item Real checkboxes (\texttt{theme::checkbox}), select-all box in the header (mixed state), owned rows dimmed with a drawn icon instead of the text ``Tuyo''. Library selection badge uses the same checkbox.
+\item One button style (\texttt{theme::button}): rounded fill, primary = accent fill, danger = red label. The left accent bar and the ``?'' button were removed; the library dialog lost its red bar.
+\item Spacing and text scale helpers in \texttt{theme.hh} (\texttt{gap}, \texttt{pad}, \texttt{radius}, \texttt{textBody}\ldots).
+\item Search field uses a short hint that fits; the region chip shows the real country (``Auto $\cdot$ XX''); unnamed accounts show \#N instead of ``?''.
+\end{itemize}
+Not done: downloads rows are rule-separated, not a full APA table; the phone layout was only checked in captures and the real phone was not reachable; Windows cannot be compiled here; \texttt{src\_linux\_Streamer} has no remote.
