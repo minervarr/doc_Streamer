@@ -1,0 +1,46 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{Streamer: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA DE DIVISION Streamer -> src_Streamer / doc_Streamer / test_Streamer   (2026-12-25)
+
+Origen: ~/code/minervarr/streamer (solo lectura; solo el arbol de trabajo actual de main, HEAD 2f24819; nada de old-streamer_C). Sin push, sin repos en GitHub. 1 commit "initial import" por repo (git_wrapper, autor nava, sin trailers).
+
+1. LINEA BASE (copia sin .git en _scratch/orig_Streamer + submodulos clonados a su gitlink: curl, taglib (+ su 3rdparty/utfcpp), KawusapiCC (+ su engine/archive_engine), fonts; Debug, Ninja, -DSTREAMER_GUI=ON, libs compartidas por -DVK_CANVAS_DIR/-DFONT_ENGINE_DIR/-DVKC_DIR a los originales)
+   configure+build rc=0 (658 pasos; incluye CLI streamer, streamer_gui, streamer_gui_capture). ctest x3: 1/1 las tres veces (sin intermitentes). Logs: _scratch/log_ST_orig_*.txt
+   Nota: el configure necesita red (FetchContent: CLI11, tomlplusplus, sqlite3).
+2. SUBMODULOS DEL ORIGINAL (valoracion)
+   - third_party/curl (curl/curl) y third_party/taglib (taglib/taglib): TERCEROS. Igual: mismo url y gitlink (6841d59, e0d24f7).
+   - first_party/KawusapiCC (github.com/minervarr/KawusapiCC): PROPIO de Nerio (biblioteca Qobuz C++). NO dividido, sigue como submodulo, mismo url y gitlink 5006948 (= HEAD remoto por git ls-remote). Dentro lleva su propio submodulo engine/archive_engine -> https://github.com/minervarr/archive_engine (nombre VIEJO, gitlink 2247239; HEAD remoto de ese repo es otro, c2c9fcd; src_ArchiveEngine existe con HEAD af4fa59). Streamer no tiene audio_engine ni archive_engine propios: KawusapiCC lo trae anidado, no lo toque (fuera de alcance: seria cambiar KawusapiCC).
+   - assets/fonts (minervarr/fonts): datos propios, submodulo tal cual, gitlink 0bb1f80 (= HEAD remoto).
+   - Motores src_VkCanvasLbLaw/src_VulkanFontEngine/src_VkCompute: el original NO los tenia como submodulos sino como hermanos por variable (VK_CANVAS_DIR/FONT_ENGINE_DIR/VKC_DIR) -> se mantiene variable, solo cambia el defecto a ../src_VkCanvasLbLaw, ../src_VulkanFontEngine, ../src_VkCompute. Asi no hay gitlink de motores.
+   - app_shell_generate_min_text_size: encuentra tools/min_text_size en src_VulkanFontEngine (FONT_ENGINE_DIR); comprobado, compila y genera la cabecera.
+3. ARBOL
+src_Streamer (100 ficheros + 4 gitlinks, commit a7ab24f): CMakeLists.txt, LICENSE (AGPL del original), VERSION, .gitignore, .gitattributes, .gitmodules, build.bat, build_msvc.ps1, src/ (25), gui/ (CMakeLists, src 18+os 1, tools/capture/main.cc), android/ (gradle, wrapper jar, CMake, manifest, Java, 9 fuentes, 16 shaders .spv y cacert.pem ya versionados en el original), assets/icons, packaging/{arch,windows}, scripts/{linux,windows}. Submodulos: third_party/curl, third_party/taglib, first_party/KawusapiCC, assets/fonts. Los arboles git de assets/, first_party/, third_party/ coinciden bit a bit con los del original.
+doc_Streamer (10, b0fac92): CLAUDE.md (cabecera SPLIT LAYOUT con tabla de rutas), README.md, USAGE_GitWrapper.md, git_wrapper (binario ELF), doc/manual.tex + manual.pdf, docs/superpowers/{plans 1, specs 2}, packaging/windows/README.md.
+test_Streamer (5, 818f763): CMakeLists.txt, legacy/{test_qobuz.py, test_wide.cpp, test_max.jpg, test_org.jpg}.
+Nada anidado entre los tres. Sin LICENSE nueva inventada (el original si tiene).
+4. CTEST (Debug, cmake -S test_Streamer; copia en _scratch/ST_split con los 4 submodulos poblados desde la copia de la linea base y los 3 motores como hermanos; build b_ST_split3; x3)
+test                    linea base | reparto
+streamer_gui_selftest   Passed     | Passed   (3/3 veces)
+Totales 1/1 vs 1/1. Binarios construidos: streamer, streamer_gui, streamer_gui_capture (igual). DIFERENCIA: 658 vs 532 pasos, porque la linea base compilaba ademas ejecutables de test sin registrar de los motores originales (p. ej. shaper_test) que los src_ nuevos ya no traen. Logs: _scratch/log_ST_split_*.txt
+5. DOCS: latexmk -lualatex doc/manual.tex en copia privada: original y reparto dan el MISMO resultado, rc=12 (fontspec: falta la fuente "Segoe UI" en este Linux), 6 lineas warning en ambos, se genera manual.pdf parcial; .tex identico (cmp). No es regresion. 
+7. CAMBIOS vs ORIGINAL (dentro de los repos)
+ - src CMakeLists: defaults de VK_CANVAS_DIR/FONT_ENGINE_DIR/VKC_DIR -> src_*; quitado enable_testing(); las 3 rutas taglib_flat_include/taglib_config.h pasan de CMAKE_BINARY_DIR a CMAKE_CURRENT_BINARY_DIR (identico como proyecto raiz; necesario para que test_ lo incluya como subdirectorio).
+ - gui/CMakeLists: quitado add_test(streamer_gui_selftest) (pasa a test_); comentarios.
+ - test CMakeLists nuevo: STREAMER_SRC_DIR (../src_Streamer, FATAL_ERROR si falta), STREAMER_DOC_DIR (../doc_Streamer, aviso); Debug por defecto; registra streamer_gui_selftest (mismo nombre y comando).
+8. DECISIONES A CONFIRMAR / NO CLASIFICADO
+ a) gui/tools/capture (streamer_gui_capture, herramienta de capturas Debug) se queda en src_: el CMake de gui/ la construye y compila las fuentes reales de la app; moverla a test_ obligaria a reescribir gui/CMakeLists.
+ b) git_wrapper (ELF 64K en la raiz) a doc_ (como VideoPlayer/ArchiveEngine). Alternativa: no versionarlo.
+ c) test_qobuz.py, test_wide.cpp (Windows, GetFileAttributesW), test_max.jpg y test_org.jpg (0 bytes) son restos sueltos nunca registrados: a test_/legacy/. Probable basura; decide si borrarlos.
+ d) README.md/CLAUDE.md/USAGE_GitWrapper.md/docs/*.md siguen en .md (no reescritos a .tex); manual.tex ya era .tex.
+ e) android/app/src/main/assets/{fonts,shaders,cacert.pem} (generados/copiados por el CMake) estan versionados en el original; se mantienen en src_ sin cambiar politica.
+ f) packaging/windows/README.md es doc: a doc_ con la misma ruta relativa.
+ g) Los 4 submodulos quedan como gitlink sin checkout en src_ (el usuario hace git submodule update --init --recursive; taglib necesita ademas su 3rdparty/utfcpp, que el submodulo trae anidado).
+
+\end{Verbatim}
+\end{document}
