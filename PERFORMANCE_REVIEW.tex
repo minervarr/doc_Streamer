@@ -32,4 +32,23 @@ dentro del trozo.
 \item Lanzar la b\'usqueda y la carga de car\'atulas en paralelo, y calentar la conexi\'on TLS al abrir la aplicaci\'on.
 \end{itemize}
 Nada de esto se pudo medir aqu\'i sin una cuenta de Qobuz.
+
+\section{Aria2 y reescritura propia (an\'alisis, 2026-12-27)}
+\textbf{Aria2.} Misma m\'aquina, mismo archivo de 600 MB, servidor local con \texttt{Range}:
+\texttt{aria2c} con 1 conexi\'on $\approx$1.6--1.7 GB/s, con 4 y 8 conexiones $\approx$2.1 GB/s;
+\texttt{arc::HttpClient} $\approx$2.7 GB/s con 1 y 2.7--3.4 GB/s con 4 u 8 segmentos (la cifra de aria2 incluye arrancar el proceso).
+Su rapidez en la pr\'actica viene de abrir varias conexiones por archivo, que \texttt{arc\_net} ya hace con cola de trozos.
+Integrarlo no ganar\'ia velocidad y costar\'ia: licencia GPL-2.0-o-posterior frente a AGPL-3.0 del proyecto, otro motor TLS (GnuTLS)
+adem\'as del de curl, un proceso hijo con RPC en escritorio y una compilaci\'on propia para Android.
+
+\textbf{Etiquetas.} Lo \'unico que Streamer usa de taglib es \texttt{arc::write\_tags} (62 l\'ineas): fijar pares clave--valor y una
+car\'atula frontal en FLAC y MP3. Es un trabajo acotado (bloques Vorbis-comment y PICTURE de FLAC; ID3v2 con APIC) y se puede
+validar byte a byte contra taglib como or\'aculo, igual que FreeType se usa en las fuentes.
+
+\textbf{JSON.} \texttt{core/json.cc} es un adaptador de 242 l\'ineas sobre nlohmann que lee unos pocos modelos
+(\texttt{Album}, \texttt{Track}, \texttt{Artist}, \dots). Un analizador propio con un DOM compacto cubre ese uso.
+
+\textbf{Qu\'e se gana de verdad:} propiedad del c\'odigo, menos compilaci\'on (nlohmann es una cabecera enorme), binario m\'as peque\~no,
+Android sin taglib que cruzar-compilar. La velocidad extra es medible en micro-benchmarks (151 \textmu s por respuesta de 16 kB hoy)
+pero no se nota frente a la red.
 \end{document}
