@@ -149,3 +149,5 @@ Phone moto g06 (Android, arm64) over wireless adb. The debug APK was installed w
 Review of the real-phone screens: the empty-search example line overflowed on the right (now truncated with an ellipsis) and the example and active-filter chips used a pill shape unlike every button (now the same corner as buttons). Faint stray ticks remain at the right edge of the empty-search area (cosmetic, cause not found).
 
 Spacing scale: the two commonest paddings (\texttt{rowH*0.25} and \texttt{rowH*0.5}) are now \texttt{theme::gap(rowH)} and \texttt{theme::pad(rowH)} in all three interface copies (65 uses); the values are identical, checked by comparing 10 captures (5 screens, desktop 1280x720 and phone 720x1640) byte for byte before and after. Other paddings are still fractions of \texttt{rowH}.
+
+Fixed the faint marks at the edge of the empty search screen: the empty state covers the (empty) table, and that cover now extends a little beyond the table so its antialiased rules leave nothing behind.
