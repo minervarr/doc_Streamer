@@ -95,4 +95,15 @@ A new capability is not done until both columns exist (or the impossibility is r
 \item Redesign the desktop interface as specified; then the phone interface.
 \item Remove everything graphical from \code{src\_Streamer}; \code{clangd-ready check}; update \code{ESSENCE.tex} and the docs.
 \end{enumerate}
+\section*{Goal text (for \code{/goal})}
+Finish the Streamer redesign specified in this document until all of the following is verified, iterating without stopping and without asking for confirmation (decide the safest option and record it here):
+\begin{enumerate}[nosep]
+\item \code{src\_Streamer} holds no graphical code: no \code{gui/}, no \code{third\_party/src\_VkCanvasLbLaw}, no fonts or icons; it contains the backend, \code{query\_dsl}, \code{duration} and the presenters; it configures standalone; \code{ESSENCE.tex} is up to date; \code{clangd-ready check} reports no uncovered file.
+\item Presenters in \code{src\_Streamer}, each with headless tests in \code{test\_Streamer} (ctest green): search, library, settings (done), plus selection summary (counts by kind, total size and time), download queue, recent searches, and the interface texts in English and Spanish.
+\item \code{src\_linux\_Streamer} carries the desktop interface as specified (sidebar, wide table, selection panel, filters window, status bar, library with context menu, sign-in, shortcuts); headless screenshots of every screen are taken and compared with the sketch.
+\item \code{src\_android\_Streamer} carries the phone interface as specified (six screens, bottom navigation, sheets, long press); the arm64 build compiles, and screenshots are taken (headless, or on the connected phone with a temporary application id, never uninstalling the installed apps).
+\item \code{src\_windows\_Streamer} carries a copy of the desktop interface; if it cannot be compiled here, say so.
+\item Parity: a list of every presenter action exists, and a test fails if an action is used by one interface and not the other, unless it is declared technically impossible in \code{ESSENCE.tex} with the reason.
+\item Everything on \code{main}, documented in \code{.tex}, committed with \code{git\_wrapper} and pushed in dependency order; the memory file is updated.
+\end{enumerate}
 \end{document}
