@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{Streamer: the smart search box}
+\date{2026-12-27}
+\begin{document}
+\maketitle
+
+\section*{Goal}
+Nobody should have to learn a syntax. Plain words search. What is said in everyday language (``more than 3 minutes'', ``since 2010'') is understood, and the line \emph{Understood as} under the box shows how the query was read, so a wrong reading is visible before the search is sent.
+
+\section*{Where it lives}
+\code{src\_Streamer/src/query\_dsl.\{hh,cc\}} (language, matching, ranking, the description) and \code{src/duration.\{hh,cc\}} (time values). Both are dependency free and shared by the GUI, the CLI (\code{--min-dur}, \code{--max-dur}) and the tests. The GUI only draws (\code{gui/src/views.cc}) and sends the search (\code{gui/src/search\_controller.cc}). Tests: \code{test\_Streamer/tests/query\_dsl\_test.cc} (about 110 checks plus 20\,000 random queries under the sanitizers) and the assertions of \code{streamer\_gui --selftest}.
+
+\section*{What is understood}
+\begin{description}[nosep]
+\item[Names] Plain words; every word must appear in the title, artist or album. Case, accents (Latin-1, Latin Extended-A, \code{\o{} \ae{} \oe{} \ss{} \l{}}) and punctuation do not matter: \code{Jay-Z}, \code{jay z} and \code{jayz} are the same, \code{acdc} finds \code{AC/DC}, \code{P!nk}, \code{Guns N' Roses} work.
+\item[Fields] \code{artist:Miles Davis year:1959}: a text value keeps taking words until the next field, so \emph{no quotes} for names with spaces. English and Spanish names (\code{artista}, \code{t\'itulo}, \code{disco}, \code{duraci\'on}, \dots). \code{:} contains, \code{=} exact, \code{> < >= <=}, ranges \code{2000-2010}, \code{2000..2010}, \code{3-5m}. A word followed by \code{:} that is not a field (\code{Star Wars: A New Hope}) is plain text.
+\item[Durations] A unit after the number: \code{3m}, \code{3 min}, \code{3 minutes}, \code{3 minutos}, \code{2h}, \code{2 horas}, \code{45s}, \code{1h30m}, \code{1 hora 30 minutos}, \code{1.5h}, \code{3:30}, \code{1:02:03}. A bare number is seconds (old behaviour).
+\item[More, less, about] \emph{m\'as de, mayor que, over, more than, longer than, al menos, at least}; \emph{menos de, menor que, under, less than, shorter than, como m\'aximo}; \emph{cerca de, aprox, about, around}; \emph{entre 3 y 5 min}, \emph{between 3 and 5 min}. A time alone (\code{3 min}) means about: $\pm\max(15\,\mathrm{s},10\%)$; \code{duration:562} (no unit) and \code{duration:=3m} are exact.
+\item[Years] \emph{desde, since, from} ($\ge$); \emph{hasta, until} ($\le$); \emph{antes de, before} ($<$); \emph{despu\'es de, after} ($>$); \emph{entre 2019 y 2021}. A lone four-digit number is text (``1999'', ``2001'' are titles).
+\item[Flags and negation] \code{hires}, \code{hi-res}, \code{alta resoluci\'on}, \code{explicit}; \code{-word}, \code{not word}, \code{!word} exclude. \code{y/and/\&\&}, \code{o/or/||} and parentheses as usual.
+\item[Quotes] Only to force a literal phrase: \code{"kind of blue"}. Inside quotes no phrase is interpreted.
+\end{description}
+
+\section*{Decisions}
+\begin{itemize}[nosep]
+\item Natural phrases are rewritten into the explicit syntax \emph{before} parsing, conservatively: only whole, unmistakable phrases. \code{80s} and \code{90s} stay text because they are decades of music.
+\item \code{Describe()} is the safety net for the ambiguity that remains.
+\item The server receives the names, not the filters: one request per top-level OR branch (at most four), each with every artist/title/album value and plain word, instead of only the longest word as before. Filters then run on the client. A query with only filters sends nothing and asks for a name.
+\item The parser caps the query at 2048 bytes and nesting at 64 (random testing found a stack overflow with thousands of parentheses in the previous parser).
+\item Known limit: the Qobuz search does the first selection, so a very common word with a filter may fall outside the first page; narrowing the name helps.
+\end{itemize}
+\end{document}
