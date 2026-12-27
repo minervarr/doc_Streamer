@@ -25,6 +25,9 @@ Nobody should have to learn a syntax. Plain words search. What is said in everyd
 \item[Quotes] Only to force a literal phrase: \code{"kind of blue"}. Inside quotes no phrase is interpreted.
 \end{description}
 
+\section*{Filters without typing}
+The \emph{Filters} button opens four rows of buttons: length (any, under 3, 3--5, 5--10, over 10 min), years (any, 2020s, 2010s, 2000s, 1990s, older), quality (any, Hi-Res) and content (any, clean only, explicit only). A click searches at once. The controller turns the choices into ordinary filters and joins them to the typed text as \code{(typed text) duration:>10m hires:true}; the parentheses make the buttons apply to both sides of an \emph{or}. The \emph{Understood as} line shows the joined query, and the button shows how many groups are active. There is no \code{artist:} button on purpose: the box already searches artist, title and album together, so a name is simply typed. Code: \code{SearchController::effective\_query}, \code{gui/src/views.cc}.
+
 \section*{Decisions}
 \begin{itemize}[nosep]
 \item Natural phrases are rewritten into the explicit syntax \emph{before} parsing, conservatively: only whole, unmistakable phrases. \code{80s} and \code{90s} stay text because they are decades of music.
