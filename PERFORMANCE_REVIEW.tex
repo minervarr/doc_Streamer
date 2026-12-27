@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\title{Streamer: revisi\'on de rendimiento de las librer\'ias de terceros}
+\date{2026-12-27}
+\begin{document}
+\maketitle
+
+\section{Qu\'e se midi\'o}
+M\'aquina i7-11800H, \texttt{-O2}, un servidor local con soporte de \texttt{Range} (se\~nal sin red real).
+\begin{itemize}
+\item \textbf{Descarga} (\texttt{arc::HttpClient::download\_to\_file}, curl, 600 MB por HTTP en la misma m\'aquina):
+$\approx$2.7--3.0 GB/s con 1 conexi\'on y 2.8--3.3 GB/s con 4 segmentos. Una l\'inea de 1 Gbit/s son 0.125 GB/s: el
+cliente aguanta unas 20 veces eso; el l\'imite real es la red y el CDN (medido en el propio c\'odigo:
+$\approx$0.65 MB/s por conexi\'on fr\'ia y 3.4 MB/s con cuatro rangos).
+\item \textbf{JSON} (nlohmann, respuesta sint\'etica de 40 pistas, 16.8 kB): 151 \textmu s ($\approx$111 MB/s). Un viaje de ida y
+vuelta a la API cuesta de decenas a cientos de milisegundos, as\'i que el an\'alisis es del orden de 0.1--0.5 \% de cada llamada.
+\end{itemize}
+
+\section{Conclusi\'on}
+Sustituir curl, nlohmann o taglib por c\'odigo propio no acelerar\'ia nada que se pueda notar. El tiempo de Streamer est\'a en
+la red. Adem\'as, TLS propio (criptograf\'ia y certificados) es un riesgo de seguridad que no se justifica.
+
+El cliente ya aplica lo que s\'i importa: conexiones, DNS y sesiones TLS compartidas (\texttt{CURLSH}), descarga por trozos
+de 2 MB desde una cola com\'un con varias conexiones, preasignaci\'on del archivo, buffers de E/S ampliados y reintentos
+dentro del trozo.
+
+\section{Qu\'e s\'i podr\'ia ganar tiempo (no hecho)}
+\begin{itemize}
+\item Medir con una cuenta real el n\'umero \'optimo de segmentos y el tama\~no de trozo (hoy 2 MB).
+\item HTTP/2 para las llamadas peque\~nas a la API, si el servidor lo ofrece.
+\item Lanzar la b\'usqueda y la carga de car\'atulas en paralelo, y calentar la conexi\'on TLS al abrir la aplicaci\'on.
+\end{itemize}
+Nada de esto se pudo medir aqu\'i sin una cuenta de Qobuz.
+\end{document}
