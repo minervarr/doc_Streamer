@@ -80,7 +80,7 @@ A new capability is not done until both columns exist (or the impossibility is r
 \section*{Code layout}
 \begin{description}[nosep]
 \item[\code{src\_Streamer} (essential)] \code{streamer\_core} (accounts, download, library, history, search, URL); \code{query\_dsl}, \code{duration}; and the \textbf{presenters}, moved out of \code{gui/}: \code{SearchController}, \code{LibraryController}, \code{SettingsController}, plus new ones for the selection summary and the download queue, and the interface texts in English and Spanish in one place. No pixels, no window, no pointer coordinates.
-\item[leaves \code{src\_Streamer}] \code{gui/} as a whole (views, theme, widgets, window, \code{gui\_main.cc}), \code{third\_party/src\_VkCanvasLbLaw} and its font engine, fonts and icons.
+\item[leaves \code{src\_Streamer}] \code{gui/} as a whole (views, theme, widgets, window, \code{gui\_main.cc}), \code{third\_party/src\_VulkanCanvas} and its font engine, fonts and icons.
 \item[\code{src\_linux\_Streamer}, \code{src\_windows\_Streamer}] The desktop interface. Decision (author's rule, copy and paste is cheaper than a repo): each keeps its own copy of the desktop views; the Windows one starts as a copy of the Linux one.
 \item[\code{src\_android\_Streamer}] The phone interface.
 \item[\code{test\_Streamer}] Tests of the presenters (headless, no window), the CLI, the capture tool.
@@ -110,7 +110,7 @@ A new capability is not done until both columns exist (or the impossibility is r
 \section*{Goal text (for \code{/goal})}
 Finish the Streamer redesign specified in this document until all of the following is verified, iterating without stopping and without asking for confirmation (decide the safest option and record it here):
 \begin{enumerate}[nosep]
-\item \code{src\_Streamer} holds no graphical code: no \code{gui/}, no \code{third\_party/src\_VkCanvasLbLaw}, no fonts or icons; it contains the backend, \code{query\_dsl}, \code{duration} and the presenters; it configures standalone; \code{ESSENCE.tex} is up to date; \code{clangd-ready check} reports no uncovered file.
+\item \code{src\_Streamer} holds no graphical code: no \code{gui/}, no \code{third\_party/src\_VulkanCanvas}, no fonts or icons; it contains the backend, \code{query\_dsl}, \code{duration} and the presenters; it configures standalone; \code{ESSENCE.tex} is up to date; \code{clangd-ready check} reports no uncovered file.
 \item Presenters in \code{src\_Streamer}, each with headless tests in \code{test\_Streamer} (ctest green): search, library, settings (done), plus selection summary (counts by kind, total size and time), download queue, recent searches, and the interface texts in English and Spanish.
 \item \code{src\_linux\_Streamer} carries the desktop interface as specified (sidebar, wide table, selection panel, filters window, status bar, library with context menu, sign-in, shortcuts); headless screenshots of every screen are taken and compared with the sketch.
 \item \code{src\_android\_Streamer} carries the phone interface as specified (six screens, bottom navigation, sheets, long press); the arm64 build compiles, and screenshots are taken (headless, or on the connected phone with a temporary application id, never uninstalling the installed apps).
