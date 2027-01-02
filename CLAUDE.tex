@@ -117,6 +117,18 @@ the legacy requests-per-minute setting. See \texttt{LOGIN\_EMAIL\_PASSWORD.tex}.
 \end{quote}
 
 \begin{quote}
+\textbf{UPDATE 2027-01-02 (later).} Downloads now use the preserved
+\texttt{<COUNTRY>/<Artist>/<Release>} layout with \texttt{artist.json} /
+\texttt{release.json} manifests, versioned content-hash-deduplicated assets,
+HTML descriptions, booklets, same-stem lyrics and track-only audio tags. Linux
+supports native Wayland \texttt{text-input-v3} (Fcitx5/IBus; Spanish
+\texttt{\~n} and pinyin verified); Android keeps its \texttt{EditText} IME
+path. Build scripts/packaging live in the platform repositories, and the
+VulkanCanvas framework (including its font-engine pin) was updated. See
+\texttt{LIBRARY\_AND\_INPUT.tex}.
+\end{quote}
+
+\begin{quote}
 \textbf{UPDATE 2026-12-26 (read first; see \texttt{ESTRUCTURA.tex}).} The Android repo no longer lives inside \texttt{src\_Streamer}: \texttt{src\_android\_Streamer} contains \texttt{src\_Streamer} as a submodule. \texttt{src\_Streamer/android}, \texttt{packaging/windows}, \texttt{first\_party/KawusapiCC}, \texttt{scripts/}, \texttt{src/main.cpp} and \texttt{gui/tools/capture} are gone from \texttt{src\_Streamer}: the Qobuz library is \texttt{third\_party/src\_QobuzApi} (flattened: \texttt{add\_subdirectory(third\_party/src\_QobuzApi)}, no \texttt{/core}), the CLI is \texttt{test\_Streamer/cli/main.cpp}, the capture tool \texttt{test\_Streamer/tools/capture}, scripts \texttt{test\_Streamer/scripts/}. Desktop builds go through \texttt{test\_Streamer} (binaries: \texttt{build/streamer}, \texttt{build/program/gui/streamer\_gui}). The text below keeps the old paths.
 \end{quote}
 

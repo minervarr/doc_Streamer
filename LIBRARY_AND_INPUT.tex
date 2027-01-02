@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{Streamer: preserved library layout, multilingual input and build layout}
+\author{doc\_Streamer}
+\date{2027-01-02}
+\begin{document}
+\maketitle
+
+\section{Summary of the 2027-01-02 update}
+\begin{itemize}[nosep]
+\item New downloads write a human-readable, loss-free library layout:
+\code{<root>/<COUNTRY>/<Artist>/<Release>/}, with \code{artist.json} and
+\code{release.json} manifests preserving complete Qobuz metadata, versioned
+assets, HTML descriptions, booklets, and same-stem lyrics.
+\item Linux gets native Wayland \code{text-input-unstable-v3} support, so
+Fcitx5 (and IBus/compositor input methods) work in Streamer: Spanish
+\code{ñ}, pinyin composition with pre-edit/candidate popup, and the user's
+configured layouts all type into search/settings/library fields. Android keeps
+its existing \code{EditText}-based IME path, which already worked.
+\item Build/run scripts and packaging moved to the platform repositories;
+Windows sources were intentionally left untouched.
+\item The VulkanCanvas framework was updated and pushed (including the new
+desktop text-input Host seam and the Android Slang SPIR-V fix), and its
+Wayland glue and recipe were synchronised.
+\end{itemize}
+
+\section{Preserved library layout}
+The downloader in \code{src\_Streamer/src/download.cpp} and the layout helpers
+in \code{src\_Streamer/src/library\_store.cc} write this structure under the
+configured library root:
+\begin{lstlisting}
+<root>/streamer-library.json
+<root>/<COUNTRY>/<Artist>/artist.json
+<root>/<COUNTRY>/<Artist>/vNNN_artist-photo.<ext>
+<root>/<COUNTRY>/<Artist>/vNNN_artist-bio.html
+<root>/<COUNTRY>/<Artist>/<Release>/release.json
+<root>/<COUNTRY>/<Artist>/<Release>/vNNN_release-artwork.<ext>
+<root>/<COUNTRY>/<Artist>/<Release>/vNNN_release-description.html
+<root>/<COUNTRY>/<Artist>/<Release>/vNNN_booklet.pdf
+<root>/<COUNTRY>/<Artist>/<Release>/<track> - <title>.<ext>
+<root>/<COUNTRY>/<Artist>/<Release>/<same-stem>.lrc
+<root>/<COUNTRY>/<Artist>/<Release>/<same-stem>.json
+<root>/.streamer/library.db          (internal index, rebuildable)
+\end{lstlisting}
+For multi-disc releases the track stem is \code{<disc>-<track> - <title>}.
+Titles, artists, releases and asset filenames are sanitised for cross-platform
+filesystems while manifests retain the original unsanitised values. Different
+Qobuz ids that sanitise to the same folder name get an id suffix instead of
+overwriting each other.
+
+\subsection*{Root manifest: \code{streamer-library.json}}
+Written alongside the country folders. It documents:
+\begin{itemize}[nosep]
+\item \code{schema} (\code{streamer.library.v1}) and timestamps;
+\item \code{generated\_by}: Streamer version, Qobuz protocol/app version and
+API base;
+\item \code{layout}: country/artist/release file names, versioning policy,
+metadata policy, lyrics policy, internal SQLite catalog location and structure;
+\item \code{security}: OAuth2 password hashing/login, Bearer tokens, token
+storage outside the library, MD5 request signing, Qobuz DASH AES-CTR/HKDF
+download encryption and TLS verification;
+\item \code{countries}: known country codes, account identifiers and paths.
+\end{itemize}
+Tokens and passwords are never written into the library tree.
+
+\subsection*{Artist manifest and versioned artist assets}
+\code{artist.json} contains \code{artist\_id}, \code{name}, the complete raw
+\code{artist/get} response under \code{qobuz}, a \code{releases} index (one
+entry per release directory with album id, title, version, type, original date
+and directory name) and an \code{assets} object:
+\begin{itemize}[nosep]
+\item \code{photo[]}: \code{vNNN\_artist-photo.<ext>} with version, filename,
+SHA-256 and source URL;
+\item \code{biography[]}: \code{vNNN\_artist-bio.html} with version, filename,
+SHA-256, language, source, source field and format.
+\end{itemize}
+The bio HTML is the API's HTML unchanged when it already contains HTML; plain
+text is escaped and wrapped in an HTML document with preserved line breaks.
+
+\subsection*{Release manifest and versioned release assets}
+\code{release.json} contains album-level fields, all tracks, asset arrays and
+complete raw metadata:
+\begin{itemize}[nosep]
+\item \code{qobuz}: the complete raw \code{album/get} response with only the
+duplicated \code{tracks} array removed; \code{track\_list} keeps the paging
+fields (\code{total}, \code{limit}, \code{offset}). This preserves every album
+field once without repeating album metadata in every track file.
+\item \code{tracks[]}: track id, number/disc, title/version, composer/performer,
+performers, duration, ISRC, explicit flag, file/format/quality, lyrics metadata
+and \code{qobuz} holding the complete raw \code{track/get} response without its
+nested duplicate \code{album} object.
+\item \code{assets}: \code{artwork}, \code{description}, \code{booklet}, each an
+array of versioned asset records (version, file, SHA-256 and available source
+metadata such as URL, goody id/name, format).
+\end{itemize}
+Asset versions use an ascending \code{vNNN\_} prefix. New content is hashed;
+if bytes already exist in an earlier version no new file is made. Changed
+artwork/description/booklet creates the next version and never overwrites old
+ones; old manifest metadata is carried forward. Descriptions that are already
+HTML are stored byte-for-byte; plain text is wrapped in escaped HTML.
+
+\subsection*{Audio tags and lyrics}
+Audio tags are deliberately reduced to track-level fields (title, artist,
+composer, track/disc number, ISRC, copyright, credits/performers, explicit),
+so album-level fields (album title, album artist, label, genre, dates, UPC,
+cover art, totals) are not duplicated in every track file; they live once in
+\code{release.json}. Lyrics are saved with the exact audio basename:
+\code{<stem>.lrc} (standard \code{[mm:ss.cc]} timed lyrics) and
+\code{<stem>.json} (complete raw Qobuz lyrics document, including translations,
+writers and publishers). If a later lyrics lookup fails, the previous lyrics
+metadata and files are preserved.
+
+\subsection*{Internal catalog, scan and deletion}
+\code{<root>/.streamer/library.db} remains Streamer's internal SQLite catalogue.
+It is an index, not the source of truth: \code{library::scan(root, nullptr,
+false)} rebuilds it offline from \code{artist.json} and \code{release.json},
+including tracks, artist assets, artwork, descriptions, booklets and lyrics.
+The old ID-addressed layout (\code{<country>/<album\_id>/<track\_id>.<format\_id>.<ext>})
+remains readable, scannable and deletable. Deleting a new-layout release
+removes its files, catalog rows and its entry from \code{artist.json}; old
+versions are preserved until explicitly deleted with the release. There is no
+automatic migration tool for the old layout yet.
+
+\section{Multilingual input on Linux (Fcitx5 / Wayland text-input-v3)}
+\subsection*{What was wrong}
+The old Wayland glue only consumed raw \code{wl\_keyboard} events and mapped
+their xkb keysyms/UTF-32 directly. With Fcitx5 on sway, a layout that produces
+a composed character (for example \code{keyboard-es} typing \code{ñ}) is
+consumed by the compositor's input method and delivered through the
+\code{zwp\_text\_input\_v3} protocol, not through \code{wl\_keyboard}. A client
+that does not bind \code{text-input-v3} never receives those characters.
+
+\subsection*{Implementation}
+The Linux glue (\code{src\_linux\_Streamer/glue/linux/wayland\_display.*} and
+\code{wayland\_host.cc}) now:
+\begin{itemize}[nosep]
+\item binds \code{zwp\_text\_input\_manager\_v3} and creates
+\code{zwp\_text\_input\_v3} for the seat;
+\item enables text input when the focused surface receives text-input focus,
+sends surrounding text, caret/selection anchor, content type (including
+password/sensitive hint) and the caret rectangle so candidate popups appear at
+the field;
+\item handles double-buffered \code{preedit\_string},
+\code{commit\_string}, \code{delete\_surrounding\_text} and applies them in
+protocol order on \code{done};
+\item reports the composed whole-field contents through
+\code{AppView::onTextEditPortable}, the same authoritative-buffer seam Android
+already uses; pre-edit text is shown in the field while Fcitx5 composes and is
+replaced on commit;
+\item keeps committed base text separate from pre-edit in surrounding-text
+updates, preserves plain xkb typing when Fcitx5 passes keys through, and
+disables/resets text input cleanly when the field or screen changes.
+\end{itemize}
+The generic App shell seam gained \code{Host::setTextInputState(..., password)}
+and \code{Host::clearTextInputState()} (default no-ops for Android/Win32) in
+VulkanCanvas \code{src\_VulkanCanvas}. The GUI calls it every frame for the
+active field on search, library filter, settings and sign-in screens (including
+password-sensitive fields). No in-app fallback keyboard was needed because
+native Fcitx5 works; on compositors without \code{text-input-v3} the original
+xkb path remains active.
+
+\subsection*{Live verification on this machine}
+On sway 1.12 with Fcitx5 5.1.25 and \code{keyboard-us},
+\code{keyboard-es} and \code{pinyin} configured:
+\begin{itemize}[nosep]
+\item selecting \code{keyboard-es} and pressing the \code{;}/\code{ñ} key
+typed \code{ñ} into the search field;
+\item selecting \code{pinyin} and typing \code{n} showed live pre-edit
+composition in the field plus the Fcitx5 candidate popup under the field;
+pressing space committed the Chinese character and cleared pre-edit;
+\item typing normal text with \code{keyboard-us} continued to flow through the
+direct \code{wl\_keyboard} path without duplicates;
+\item backspace and other non-composed keys continued to work after IME
+commits.
+\end{itemize}
+
+\section{Build scripts and packaging placement}
+\begin{itemize}[nosep]
+\item \code{src\_linux\_Streamer/scripts/build.sh} owns the Linux build
+(\code{--debug|--release}, \code{--arch v2|v3|v4|native|<march>},
+\code{--share}, \code{--packages}); Arch packaging moved to
+\code{src\_linux\_Streamer/packaging/arch/}. Output stays under
+\code{src\_linux\_Streamer/build/linux*/gui/streamer\_gui}.
+\item \code{src\_android\_Streamer/scripts/build.sh} owns the APK build
+(\code{gradlew :app:assembleDebug} with the chosen \code{slangc}).
+\item \code{test\_Streamer} no longer carries build scripts or packaging; it
+keeps tests, the developer CLI, capture tools and the test CMake build.
+\item \code{src\_linux\_Streamer} and \code{src\_android\_Streamer} pin the
+current \code{src\_Streamer} commit; Windows remains untouched.
+\end{itemize}
+Verified: \code{src\_linux\_Streamer/scripts/build.sh --release --arch
+native} builds \code{build/linux\_native/gui/streamer\_gui}, and its
+\code{--selftest} exits 0.
+
+\section{Framework update (VulkanCanvas / VulkanFontEngine)}
+The local VulkanCanvas framework had unpushed commits and was updated:
+\begin{itemize}[nosep]
+\item \code{src\_VulkanCanvas}: pushed commits \code{bbc7de2}, \code{fbed492}
+(Android compile \code{coverage.slang} with Slang's SPIR-V writer;
+font-engine update), \code{76bed8b} (desktop text-input Host seam) and
+\code{29f2ed9} (pins \code{src\_VulkanFontEngine} to its current main
+\code{51fac46}, bringing the \code{area_union} fixes);
+\item \code{test\_VulkanCanvas}: \code{040cb6e} synchronises the Wayland glue
+working copy with native text-input-v3 support;
+\item \code{doc\_VulkanCanvas}: \code{ab7b7af} refreshes the Linux Wayland
+recipe's source listings and documents text-input-v3;
+\item \code{proj\_VulkanCanvas}: \code{4749bec} and \code{5ff9815} update all
+submodule pointers and are pushed; its \code{src\_VulkanFontEngine} symlink
+points at the current \code{51fac46};
+\item Streamer's platform repositories pin \code{src\_VulkanCanvas} at
+\code{29f2ed9}, whose nested font engine is \code{51fac46}.
+\end{itemize}
+
+\section{Live validation}
+Linux side: the new layout was live-validated on Daft Punk's \emph{Random
+Access Memories} (13 tracks) and a single-track release; manifests preserved
+the full raw metadata, artwork/description/booklet and same-stem lyrics, and
+re-download kept version \code{v001} content-hash deduplicated. Offline
+\code{library scan} rebuilt the catalog after deleting \code{.streamer}.
+
+Android side: the x86\_64 debug APK was built with
+\code{src\_android\_Streamer/scripts/build.sh}, installed on AVD
+\code{epsonctl\_test} (API 37.2, x86\_64) launched with \code{-gpu host} and
+\code{-memory 2048} (the host has no swap, so the default 4\,GB guest RAM was
+OOM-killed under other desktop processes), and run after \code{pm clear}.
+Checks performed on the emulator:
+\begin{itemize}[nosep]
+\item fresh launch reached the first-run sign-in screen with no native crash;
+\item with a temporary config injected through \code{run-as} (never
+committed, cleared afterwards), the search screen opened, tapping the query
+field raised the Android keyboard, typing \code{daft punk} displayed the text,
+Enter submitted the search and 111 results appeared;
+\item selecting the \emph{Get Lucky} track (id 9140031) and pressing Download
+ran the real downloader in \code{mp3} quality;
+\item the resulting tree on \code{/storage/emulated/0/Music/streamer} contained
+\code{streamer-library.json} (schema \code{streamer.library.v1}, layout keys
+including \code{internal\_structure}), \code{GB/Daft Punk/artist.json} plus
+\code{v001\_artist-photo.jpg}/\code{v001\_artist-bio.html},
+\code{GB/Daft Punk/Random Access Memories/release.json} (13 tracks, complete
+raw album metadata without duplicated tracks array, artwork/description/booklet
+assets), \code{v001\_release-artwork.jpg},
+\code{v001\_release-description.html}, \code{v001\_booklet.pdf}, and the track
+\code{08 - Get Lucky (...).m4a} with exact same-stem \code{.lrc} and
+\code{.json} lyrics;
+\item the emulator app data and test library were cleared and the emulator
+shut down after the test.
+\end{itemize}
+
+\end{document}
