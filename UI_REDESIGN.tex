@@ -216,3 +216,39 @@ these states. Verified at 900x1400 and 1280x720.
 The palette is unchanged (black background, grey panels/tracks, green accent,
 red danger). The phone layout and the stored library format are separate
 changes; the library format is specified in \texttt{LIBRARY\_FORMAT.tex}.
+
+\section{On-demand rendering for pointer motion (2027-01-02)}
+The desktop frame loop treated every pointer-motion event as a reason to draw
+(\texttt{inputArrived()} was true for every mouse move), so moving the cursor
+over an otherwise static window presented a frame for every mouse report ---
+120 fps on a 120 Hz display, visible in the renderer's
+\texttt{render: N fps, slowest frame M ms} log. Nothing on screen changed when
+the pointer was over empty space.
+\begin{itemize}[nosep]
+\item The loop now computes the hover targets from the previous frame's hit
+      rects before deciding to draw and compares them with the values used by
+      the last drawn frame (action, table row, header column, account-list row,
+      active screen). A plain pointer move that leaves all of these unchanged
+      is skipped entirely: it presents zero frames. Crossing a button, row,
+      tile or menu item draws exactly one frame for the transition.
+\item Search-table pointer-sensitive geometry is compared too
+      (\texttt{gui::searchPointerHoverChanged}): ghost-popup cell, column-resize
+      boundary indicator and horizontal-scrollbar thumb hover. Moving inside
+      one cell draws nothing; crossing cells or the resize strip/scrollbar
+      draws once.
+\item Drags (left button held), column resizes and scrollbar drags still draw
+      while the pointer moves; clicks, wheel, keys, IME edits, timers, app
+      events, config reloads and text-atlas bakes always draw.
+\item The ghost popup's 150 ms dwell is now a one-shot host timer
+      (\texttt{StreamerApp::onTimer} stops the timer and marks one frame). While
+      the pointer rests on a truncated cell no continuous frames are produced;
+      the popup appears on that single wake-up.
+\item The download queue snapshot is read after \texttt{pump()} and progress
+      notifications already wake the loop through \texttt{postAppEvent()}, so
+      \texttt{dlActive} no longer marks every iteration dirty (which would
+      otherwise have re-enabled redraws on pointer motion during downloads).
+\end{itemize}
+The renderer continues to be vsync-paced when it does draw; the change is that
+idle and non-visual pointer motion produce no frames at all. Verified with the
+headless selftest for the hover-change predicate and the existing capture
+suite (\texttt{ctest} 5/5).
