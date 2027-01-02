@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{Streamer: changes of 2027-01-02 and consumption notes\\
+On-demand pointer rendering, artwork URL fix, HTML/JSON/lyrics rendering}
+\author{doc\_Streamer}
+\date{2027-01-02}
+\begin{document}
+\maketitle
+
+\section{What changed in Streamer (understood and recorded)}
+The working tree changes that were pending in \code{src\_linux\_Streamer}
+became commit \code{bbfa548} (``Render on demand: skip pointer-motion frames
+unless hover or table-sensitive state changes''), and the backend change became
+commit \code{b7a378d} (``Upgrade only trailing artwork size suffix to \_org and
+test URL helper''). The parent Streamer repository updated its submodule pins
+in commits \code{1ad154b} and \code{d7b850d}.
+
+\subsection{On-demand pointer rendering (\code{src\_linux\_Streamer})}
+Files touched: \code{gui/src/gui\_main.cc}, \code{gui/src/streamer\_app.hh},
+\code{gui/src/views.cc}, \code{gui/src/views.hh}.
+
+\begin{itemize}[nosep]
+\item \textbf{Redraw gating (\code{gui\_main.cc}).} Before deciding whether a
+      frame is needed, the loop computes the hover targets from the previous
+      frame's hit list: hovered action, search-table row/header column and
+      settings account-list row. It then checks whether the input is
+      \emph{pure pointer motion} (no press/release, no wheel, no keys, no typed
+      codepoints, no IME text edit, pointer not down). A pure move is skipped
+      when none of the hover targets changed, no table-sensitive hover changed
+      and no pointer capture is active (resize boundary, horizontal scrollbar
+      drag, pointer held). This stops the idle window from rendering at mouse
+      polling rate while preserving every visible change. The last drawn hover
+      values are stored after \code{r.draw(...)} and include the active screen.
+\item \textbf{Download progress is event-driven again.} \code{dirty} is
+      \code{takeDirty() || glyphsPending} (no longer \code{|| dlActive}); the
+      download queue snapshot is read after \code{pump()} so a progress event
+      posted by a worker marks dirty and lands in the same iteration. This is
+      required for the pointer-motion filter not to be defeated while a
+      download runs.
+\item \textbf{Ghost-popup timer (\code{gui\_main.cc}, \code{streamer\_app.hh},
+      \code{views.cc}).} The hover popup is only armed for a truncated cell.
+      When the pointer rests on one, \code{gui\_main} arms a one-shot timer
+      (id 1, remaining dwell rounded to ms, minimum 1 ms); it disarms it when
+      the cell is no longer truncated/popped or the pointer is down or the
+      screen changes. \code{StreamerApp::onTimer(id)} stops the one-shot timer
+      and marks the frame dirty, so no continuous timer loop is needed.
+\item \textbf{Table geometry snapshot and pure test
+      (\code{views.hh}, \code{views.cc}).} \code{TableInteraction} now keeps
+      the last drawn pointer-sensitive geometry: body area, header row,
+      horizontal scroll track/thumb/scroll offset, total width, whether a
+      horizontal scrollbar is needed, hovered resize boundary
+      (\code{boundaryHover}), scrollbar thumb hover (\code{scrollbarHover}) and
+      \code{hoverCellTruncated}. \code{draw\_search()} publishes these before it
+      can early-return, and only shows the ghost popup for truncated cells.
+      \code{gui::searchPointerHoverChanged(table, px, py, hoverRow)} is the pure
+      test that says whether moving to \code{(px,py)} changes the ghost-popup
+      cell, a column-resize boundary or the horizontal scrollbar thumb hover.
+\item \textbf{Self-tests.} \code{run\_selftest()} gained assertions pinning
+      \code{searchPointerHoverChanged()}: moving inside one cell is not a
+      redraw, crossing columns/rows, touching a resize boundary and hovering the
+      scrollbar thumb are. Run \code{streamer\_gui --selftest} after building
+      with \code{src\_linux\_Streamer/scripts/build.sh}.
+\end{itemize}
+
+\subsection{Artwork URL fix (\code{src\_Streamer})}
+Commit \code{b7a378d} changes \code{src/download.cpp} and
+\code{src/download.hh}: artwork URLs only upgrade a \emph{trailing} size suffix
+(e.g.\ \code{\_600.jpg}) to \code{\_org.jpg}; a size-like fragment that is not
+the trailing suffix is left untouched, and a helper exposes the rule so it can
+be unit-tested.
+
+\section{What to do: render Streamer output faithfully}
+The library written by Streamer is described in \code{LIBRARY\_FORMAT.tex}.
+For a player that displays the library (Matrix Player now does this in
+\code{src\_MatrixPlayer}), implement the following.
+
+\subsection{Metadata: manifests are the source of truth}
+\begin{itemize}[nosep]
+\item Read \code{release.json} (\code{schema = streamer.release.v1}) in every
+      release directory; do not parse folder names for titles. Use
+      \code{title}, \code{artist}, optional \code{version},
+      \code{release\_type}/\code{product\_type}, \code{assets} and
+      \code{tracks[]}. Track order is \code{media\_number} then
+      \code{track\_number}. A track with \code{file} has audio at
+      \code{releaseDir/<file>} and lyrics at \code{track<id>.lrc} /
+      \code{track<id>.json}; a track without \code{file} has not been
+      downloaded.
+\item Read \code{artist.json} (\code{schema = streamer.artist.v1}) in the
+      artist directory for display name, \code{assets.photo[]} and
+      \code{assets.biography[]}; \code{releases[]} indexes the release
+      directories.
+\item Asset entries are versioned (\code{vNNN\_...}, never overwritten,
+      content-hash deduplicated). Always pick the entry with the highest
+      \code{version} (or highest \code{vNNN\_} prefix) in
+      \code{assets.artwork}, \code{assets.description},
+      \code{assets.booklet}, \code{assets.photo} and
+      \code{assets.biography}.
+\item Audio tags are intentionally limited to track-level fields; album-level
+      metadata (album title, artist, label, genre, dates, UPC, cover, totals)
+      lives in \code{release.json}. If the audio is FLAC-in-MP4
+      (\code{track<id>.m4a}), scan its \code{stsd/dfLa} STREAMINFO and its
+      \code{moof/trun} sample table rather than assuming a native FLAC header;
+      fall back to the manifest for missing album fields.
+\item \code{.streamer/library.db} (SQLite, \code{PRAGMA user\_version = 3}) is
+      an optional rebuildable index. If used read-only, match albums by
+      \code{id} or by \code{release\_rel\_dir} ending in the release folder
+      leaf (\code{release<album\_id>}), and read assets through
+      \code{assets.rel\_path} relative to the library root.
+\end{itemize}
+
+\subsection{HTML descriptions and biographies: render, do not flatten}
+\code{vNNN\_release-description.html} and
+\code{vNNN\_artist-bio.html} are stored byte-for-byte when the source is HTML
+(plain text is wrapped in a minimal UTF-8 HTML document inside \code{<pre>}).
+Render them as styled prose rather than showing tags or discarding emphasis:
+\begin{itemize}[nosep]
+\item Keep UTF-8. Decode entities (\code{\&amp;}, \code{\&lt;},
+      \code{\&nbsp;}, numeric entities, common accents).
+\item Paragraphs/blocks: \code{<p>}, \code{<div>}, headings and
+      \code{<blockquote>} start a new paragraph; \code{<br>} is a line break;
+      \code{<ul>/<ol>/<li>} produce bullets; skip \code{<script>/<style>}
+      bodies and HTML comments.
+\item Inline styles: \code{<em>/<i>} italic, \code{<b>/<strong>} bold, and
+      keep mixed-style runs across word wrapping. Wrap the longest lines to
+      the column width so the page scrolls vertically; preserve paragraph gaps.
+\item Do not convert the HTML to Markdown first: it loses emphasis, links and
+      structure. Matrix Player's \code{gui/src/rich\_text.hh} implements this
+      small parser/renderer and \code{player\_view.cc} loads the highest
+      versioned description/bio into the artist page.
+\end{itemize}
+
+\subsection{Lyrics JSON and LRC}
+\begin{itemize}[nosep]
+\item \code{track<id>.lrc} is the standard timed LRC used for synced display;
+      parse \code{[mm:ss.xx]} (multiple stamps per line allowed), ignore
+      \code{[ti:]}/\code{[ar:]}/\code{[by:]} headers except as metadata, and
+      apply \code{[offset:]}.
+\item \code{track<id>.json} is the complete raw Qobuz lyrics document;
+      \code{original.lines[]} carries \code{line}, \code{start} and
+      \code{end} in milliseconds, plus translations and
+      publishers/writers/translation languages for later use. Use it as a
+      fallback when the LRC is missing or empty, and keep the raw JSON in the
+      library.
+\item Show the active line (last line with \code{start <= position}) centred
+      vertically in the lyrics pane, with surrounding lines above/below; the
+      scroll is instant (no animation), matching the rest of the player.
+\end{itemize}
+
+\subsection{Matrix Player status (this date)}
+Matrix Player now scans \code{.m4a} (FLAC-in-MP4) without external libraries
+(own MP4 box parser feeding the bundled libFLAC), applies
+\code{release.json} titles/artists/artwork/track metadata, reads the Streamer
+catalog by \code{release\_rel\_dir}, renders descriptions/bios as styled rich
+text, and has a fullscreen artwork/lyrics scene (artwork, artwork+lyrics,
+lyrics-only) in horizontal and vertical layouts on Linux and Android.
+\end{document}
