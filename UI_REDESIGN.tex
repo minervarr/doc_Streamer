@@ -292,3 +292,37 @@ clicks landing on a table or button from the scene that was just left (the hit
 lists are matched against the previous frame's geometry). The headless capture
 tool gained \code{--demo-running} to leave one mixed album/track queue running
 for screenshots; verified at 1600x1000 and 720x1640.
+
+\section{Exit route and clean shutdown (2027-01-02)}
+The fullscreen window had no way out: Escape only acted on the current screen
+and closing the surface destroyed the host before the Renderer. The exit route
+now follows MatrixPlayer's pattern:
+\begin{itemize}[nosep]
+\item At the home screen (Search, with no open filters, cheatsheet, selection
+      sheet or selected rows) Escape opens a modal confirmation:
+      \emph{Quit Streamer?} with \emph{Stay} and \emph{Quit} buttons. Enter
+      confirms, Escape stays, and any other key withdraws the prompt and keeps
+      its ordinary meaning. The Settings screen also has an \emph{Exit} button
+      that opens the same confirmation; Escape there goes back to Search.
+\item One step out: Escape/mouse Back/Android Back closes filters, the
+      cheatsheet or selection sheet, clears the selection, backs from
+      Library/Downloads/Settings to Search, and reaches the quit prompt only at
+      the home level. On Android the system Back gesture is forwarded to the
+      same path instead of finishing the activity abruptly. The phone's IME
+      dismissal still consumes the first Escape when the keyboard is up.
+\item Clean shutdown: \code{app_shell_main} owns the Host before constructing
+      \code{StreamerApp}, so the Renderer (and its Vulkan surface) is destroyed
+      while the Wayland/Android surface still exists. The frame loop breaks
+      immediately after \code{pump()} when \code{shutdown()} or
+      \code{quitRequested()} fires, before touching the Renderer again.
+\item Background work is stopped and joined: \code{DownloadQueue} passes an
+      atomic cancel flag through \code{dl::run} (QobuzApi's
+      \code{DownloadOptions::cancel}) and joins its worker thread on
+      destruction; \code{SettingsController} cancels and joins its backup /
+      restore worker, and \code{backup::restore} forwards the same cancel flag
+      to \code{dl::run}. Exiting during a download, backup or restore no longer
+      leaves detached threads touching destroyed state.
+\item Capture tooling: \code{--quit-prompt} opens the confirmation modal for
+      screenshots; the Settings screen's \emph{Exit} button was verified at
+      1600x1000 and the modal at 720x1640.
+\end{itemize}
