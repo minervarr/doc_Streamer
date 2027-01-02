@@ -22,10 +22,13 @@ metadata, versioned assets, HTML descriptions, booklets, and
 rules and consumption contract are in \code{LIBRARY\_FORMAT.tex}; the default
 Linux music directory follows the XDG user-dir convention with a
 \code{\$HOME/Music} fallback. Android is pinned to the same backend and writes
-the same ID-addressed tree to shared storage
-\code{/storage/emulated/0/Music/streamer} (visible in the Android Files app;
-SQLite catalog in hidden \code{.streamer/library.db}); a missing catalog is
-rebuilt automatically from manifests. Details: \code{LIBRARY\_FORMAT.tex}.
+the same ID-addressed tree to shared storage inside
+\code{/storage/emulated/0/home} (mirrors a Linux home:
+\code{.config/streamer} for config/history, \code{Music} for the library,
+backups beside them; visible in the Android Files app; SQLite catalog in
+hidden \code{Music/.streamer/library.db}); a missing catalog is rebuilt
+automatically from manifests and older Android paths are migrated once.
+Details: \code{LIBRARY\_FORMAT.tex}.
 \item Linux gets native Wayland \code{text-input-unstable-v3} support, so
 Fcitx5 (and IBus/compositor input methods) work in Streamer: Spanish
 \code{ñ}, pinyin composition with pre-edit/candidate popup, and the user's
@@ -212,7 +215,8 @@ field raised the Android keyboard, typing \code{daft punk} displayed the text,
 Enter submitted the search and 111 results appeared;
 \item selecting the \emph{Get Lucky} track (id 9140031) and pressing Download
 ran the real downloader in \code{mp3} quality;
-\item the resulting tree on \code{/storage/emulated/0/Music/streamer} contained
+\item the resulting tree on \code{/storage/emulated/0/Music/streamer} (the
+      pre-home Android default at the time of that test) contained
 \code{streamer-library.json} (schema \code{streamer.library.v1}, layout keys
 including \code{internal\_structure}), \code{GB/Daft Punk/artist.json} plus
 \code{v001\_artist-photo.jpg}/\code{v001\_artist-bio.html},

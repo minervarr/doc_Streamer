@@ -122,11 +122,13 @@ text tabs, readable table with horizontal Shift+wheel/scrollbar scrolling and
 a right-click library context menu over artwork); see
 \texttt{UI\_REDESIGN.tex}. Android is pinned to the same \texttt{src\_Streamer}
 commit and now rebuilds a missing catalog from manifests automatically; its
-shared-storage library lives at
-\texttt{/storage/emulated/0/Music/streamer} (visible in the Files app, with
-the SQLite catalog in the hidden \texttt{.streamer/library.db}); the
-\texttt{LIBRARY\_FORMAT.tex} document has a dedicated Android storage,
-permissions, backup and adb/database section.
+shared-storage tree lives in \texttt{/storage/emulated/0/home} (mirrors a
+Linux home: \texttt{.config/streamer/config.toml} and \texttt{history.db},
+\texttt{Music/} ID-addressed library with \texttt{.streamer/library.db}, plus
+\texttt{streamer-backup.db}/\texttt{streamer-library.txt} beside them; old
+Android private config and \texttt{Music/streamer} library migrate once on
+startup). The \texttt{LIBRARY\_FORMAT.tex} document has a dedicated Android
+storage, permissions, backup and adb/database section.
 \end{quote}
 
 \begin{quote}
