@@ -14,10 +14,14 @@
 
 \section{Summary of the 2027-01-02 update}
 \begin{itemize}[nosep]
-\item New downloads write a human-readable, loss-free library layout:
-\code{<root>/<COUNTRY>/<Artist>/<Release>/}, with \code{artist.json} and
-\code{release.json} manifests preserving complete Qobuz metadata, versioned
-assets, HTML descriptions, booklets, and same-stem lyrics.
+\item New downloads write an ID-addressed, loss-free library layout:
+\code{<root>/<COUNTRY>/artist<artist\_id>/release<album\_id>/}, with
+\code{artist.json} and \code{release.json} manifests preserving complete Qobuz
+metadata, versioned assets, HTML descriptions, booklets, and
+\code{track<track\_id>} audio/lyrics files. The complete schema, identifier
+rules and consumption contract are in \code{LIBRARY\_FORMAT.tex}; the default
+Linux music directory follows the XDG user-dir convention with a
+\code{\$HOME/Music} fallback.
 \item Linux gets native Wayland \code{text-input-unstable-v3} support, so
 Fcitx5 (and IBus/compositor input methods) work in Streamer: Spanish
 \code{ñ}, pinyin composition with pre-edit/candidate popup, and the user's
@@ -30,102 +34,68 @@ desktop text-input Host seam and the Android Slang SPIR-V fix), and its
 Wayland glue and recipe were synchronised.
 \end{itemize}
 
-\section{Preserved library layout}
-The downloader in \code{src\_Streamer/src/download.cpp} and the layout helpers
-in \code{src\_Streamer/src/library\_store.cc} write this structure under the
-configured library root:
+\section{Preserved library layout (schema v2, ID-addressed)}
+The single authoritative specification is \code{doc\_Streamer/LIBRARY\_FORMAT.tex}.
+Summary of the 2027-01-02 refactor (pre-release, no migration from older
+layouts):
 \begin{lstlisting}
 <root>/streamer-library.json
-<root>/<COUNTRY>/<Artist>/artist.json
-<root>/<COUNTRY>/<Artist>/vNNN_artist-photo.<ext>
-<root>/<COUNTRY>/<Artist>/vNNN_artist-bio.html
-<root>/<COUNTRY>/<Artist>/<Release>/release.json
-<root>/<COUNTRY>/<Artist>/<Release>/vNNN_release-artwork.<ext>
-<root>/<COUNTRY>/<Artist>/<Release>/vNNN_release-description.html
-<root>/<COUNTRY>/<Artist>/<Release>/vNNN_booklet.pdf
-<root>/<COUNTRY>/<Artist>/<Release>/<track> - <title>.<ext>
-<root>/<COUNTRY>/<Artist>/<Release>/<same-stem>.lrc
-<root>/<COUNTRY>/<Artist>/<Release>/<same-stem>.json
+<root>/<COUNTRY>/artist<artist_id>/artist.json
+<root>/<COUNTRY>/artist<artist_id>/vNNN_artist-photo.<ext>
+<root>/<COUNTRY>/artist<artist_id>/vNNN_artist-bio.html
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/release.json
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_release-artwork.<ext>
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_release-description.html
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_booklet.pdf
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.<ext>
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.lrc
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.json
 <root>/.streamer/library.db          (internal index, rebuildable)
 \end{lstlisting}
-For multi-disc releases the track stem is \code{<disc>-<track> - <title>}.
-Titles, artists, releases and asset filenames are sanitised for cross-platform
-filesystems while manifests retain the original unsanitised values. Different
-Qobuz ids that sanitise to the same folder name get an id suffix instead of
-overwriting each other.
-
-\subsection*{Root manifest: \code{streamer-library.json}}
-Written alongside the country folders. It documents:
 \begin{itemize}[nosep]
-\item \code{schema} (\code{streamer.library.v1}) and timestamps;
-\item \code{generated\_by}: Streamer version, Qobuz protocol/app version and
-API base;
-\item \code{layout}: country/artist/release file names, versioning policy,
-metadata policy, lyrics policy, internal SQLite catalog location and structure;
-\item \code{security}: OAuth2 password hashing/login, Bearer tokens, token
-storage outside the library, MD5 request signing, Qobuz DASH AES-CTR/HKDF
-download encryption and TLS verification;
-\item \code{countries}: known country codes, account identifiers and paths.
+\item \textbf{IDs only in paths.} Artist folders are \code{artist<artist\_id>},
+release folders \code{release<album\_id>} and track stems
+\code{track<track\_id>}: deterministic camelCase tokens made of ASCII letters,
+digits and (for escaped non-alphanumeric id bytes) \code{-XX} hex escapes.
+Raw artist names and release titles live in \code{artist.json},
+\code{release.json} and the audio tags. Full rules, fallbacks for missing ids
+and path-construction code are in \code{LIBRARY\_FORMAT.tex}.
+\item \textbf{Manifests.} \code{artist.json} keeps the full raw
+\code{artist/get} object, name, versioned photo/bio assets and a releases
+index with each release \code{directory}. \code{release.json} keeps album-level
+fields, all tracks (each with \code{file} = \code{track<id>.<ext>}, lyrics
+basenames and raw \code{track/get} without the nested album), versioned
+artwork/description/booklet assets and raw \code{album/get} without the
+duplicated tracks array. The root \code{streamer-library.json} is schema
+\code{streamer.library.v2} and documents layout, IDs, database schema and
+security notes.
+\item \textbf{Versioned assets.} \code{vNNN\_} ascending, SHA-256 content-hash
+deduplicated, never overwritten; old versions stay referenced. Plain-text
+descriptions/bios are wrapped in escaped HTML; HTML is stored byte-for-byte.
+\item \textbf{Lyrics and audio tags.} Lyrics share the audio stem
+(\code{track<id>.lrc} timed lyrics, \code{track<id>.json} complete raw Qobuz
+document). Audio tags are limited to track-level fields; album-level metadata
+lives once in \code{release.json}.
+\item \textbf{SQLite catalog (schema 3).} \code{<root>/.streamer/library.db} is
+an internal index with \code{PRAGMA user\_version=3}; older pre-release
+catalogs are dropped and recreated. Tables \code{artists}, \code{albums},
+\code{tracks}, \code{files}, \code{assets}, \code{labels}, \code{genres},
+\code{album\_artists} and view \code{view\_library}; \code{artists.rel\_dir},
+\code{albums.country} and \code{albums.release\_rel\_dir} store the ID
+directory locations. \code{library::scan()} rebuilds the catalog offline from
+the manifests; deleting a release unlinks its files/assets, removes its rows,
+drops empty directories and removes its entry from \code{artist.json}.
+\item \textbf{Default music folder.} On Linux the default library root follows
+the XDG user-dir convention: \code{XDG\_MUSIC\_DIR}, then
+\code{user-dirs.dirs}, then \code{xdg-user-dir MUSIC}, then the hard-coded
+\code{\$HOME/Music} fallback (created on first write). Android supplies its
+external Music directory through \code{config::set\_platform\_dirs()};
+Windows uses \code{\%USERPROFILE\%/Music}.
 \end{itemize}
-Tokens and passwords are never written into the library tree.
-
-\subsection*{Artist manifest and versioned artist assets}
-\code{artist.json} contains \code{artist\_id}, \code{name}, the complete raw
-\code{artist/get} response under \code{qobuz}, a \code{releases} index (one
-entry per release directory with album id, title, version, type, original date
-and directory name) and an \code{assets} object:
-\begin{itemize}[nosep]
-\item \code{photo[]}: \code{vNNN\_artist-photo.<ext>} with version, filename,
-SHA-256 and source URL;
-\item \code{biography[]}: \code{vNNN\_artist-bio.html} with version, filename,
-SHA-256, language, source, source field and format.
-\end{itemize}
-The bio HTML is the API's HTML unchanged when it already contains HTML; plain
-text is escaped and wrapped in an HTML document with preserved line breaks.
-
-\subsection*{Release manifest and versioned release assets}
-\code{release.json} contains album-level fields, all tracks, asset arrays and
-complete raw metadata:
-\begin{itemize}[nosep]
-\item \code{qobuz}: the complete raw \code{album/get} response with only the
-duplicated \code{tracks} array removed; \code{track\_list} keeps the paging
-fields (\code{total}, \code{limit}, \code{offset}). This preserves every album
-field once without repeating album metadata in every track file.
-\item \code{tracks[]}: track id, number/disc, title/version, composer/performer,
-performers, duration, ISRC, explicit flag, file/format/quality, lyrics metadata
-and \code{qobuz} holding the complete raw \code{track/get} response without its
-nested duplicate \code{album} object.
-\item \code{assets}: \code{artwork}, \code{description}, \code{booklet}, each an
-array of versioned asset records (version, file, SHA-256 and available source
-metadata such as URL, goody id/name, format).
-\end{itemize}
-Asset versions use an ascending \code{vNNN\_} prefix. New content is hashed;
-if bytes already exist in an earlier version no new file is made. Changed
-artwork/description/booklet creates the next version and never overwrites old
-ones; old manifest metadata is carried forward. Descriptions that are already
-HTML are stored byte-for-byte; plain text is wrapped in escaped HTML.
-
-\subsection*{Audio tags and lyrics}
-Audio tags are deliberately reduced to track-level fields (title, artist,
-composer, track/disc number, ISRC, copyright, credits/performers, explicit),
-so album-level fields (album title, album artist, label, genre, dates, UPC,
-cover art, totals) are not duplicated in every track file; they live once in
-\code{release.json}. Lyrics are saved with the exact audio basename:
-\code{<stem>.lrc} (standard \code{[mm:ss.cc]} timed lyrics) and
-\code{<stem>.json} (complete raw Qobuz lyrics document, including translations,
-writers and publishers). If a later lyrics lookup fails, the previous lyrics
-metadata and files are preserved.
-
-\subsection*{Internal catalog, scan and deletion}
-\code{<root>/.streamer/library.db} remains Streamer's internal SQLite catalogue.
-It is an index, not the source of truth: \code{library::scan(root, nullptr,
-false)} rebuilds it offline from \code{artist.json} and \code{release.json},
-including tracks, artist assets, artwork, descriptions, booklets and lyrics.
-The old ID-addressed layout (\code{<country>/<album\_id>/<track\_id>.<format\_id>.<ext>})
-remains readable, scannable and deletable. Deleting a new-layout release
-removes its files, catalog rows and its entry from \code{artist.json}; old
-versions are preserved until explicitly deleted with the release. There is no
-automatic migration tool for the old layout yet.
+The older tests and live-validation notes below that mention
+\code{<COUNTRY>/<Artist>/<Release>} file names are historical; the current
+format and the detailed JSON/SQLite field tables are in
+\code{LIBRARY\_FORMAT.tex}.
 
 \section{Multilingual input on Linux (Fcitx5 / Wayland text-input-v3)}
 \subsection*{What was wrong}

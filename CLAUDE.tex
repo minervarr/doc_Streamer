@@ -107,6 +107,23 @@
 \begin{document}
 
 \begin{quote}
+\textbf{UPDATE 2027-01-02 (latest, library schema v2 and desktop UI).}
+The library layout is now ID-addressed: \texttt{<COUNTRY>/artist<artist\_id>/release<album\_id>/track<track\_id>.<ext>}
+(lyrics share the audio stem; \texttt{release.json}, \texttt{artist.json},
+versioned artwork/description/booklet and all manifest fields stay as before).
+The root manifest is \texttt{streamer.library.v2}; the SQLite catalog is
+\texttt{PRAGMA user\_version=3} with \texttt{artists.rel\_dir},
+\texttt{albums.country}, \texttt{albums.release\_rel\_dir} and no migration
+from pre-release catalogs. The complete consumer specification is
+\texttt{LIBRARY\_FORMAT.tex}. The Linux default music directory follows XDG
+user dirs with a \texttt{\$HOME/Music} fallback. The Linux desktop interface
+now always uses desktop chrome (collapsible sidebar/selection panel, plain
+text tabs, readable table with horizontal Shift+wheel/scrollbar scrolling and
+a right-click library context menu over artwork); see
+\texttt{UI\_REDESIGN.tex}.
+\end{quote}
+
+\begin{quote}
 \textbf{UPDATE 2027-01-02.} Streamer now embeds the current QobuzApi surface
 (official Android 10.4.0.0 credentials, OAuth login with refresh tokens,
 DASH \texttt{file/url} downloads, typed album/artist extras and bounded

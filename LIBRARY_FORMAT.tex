@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\f}[1]{\texttt{\detokenize{#1}}}
+\title{Streamer: ID-addressed library format (schema v2)\\
+Database schema 3, manifests, lyrics and consumption contract}
+\author{doc\_Streamer}
+\date{2027-01-02}
+\begin{document}
+\maketitle
+
+\section*{Status and scope}
+This document is the complete specification of what Streamer writes to disk and
+to its internal SQLite catalog. It is written so that a separate music player,
+indexer or backup tool can read a Streamer library without asking Streamer's
+source code.
+
+\begin{itemize}[nosep]
+\item \textbf{Filesystem layout:} \f{streamer.library.v2}. The root manifest
+      \f{streamer-library.json} carries \f{"schema": "streamer.library.v2"}
+      and \f{layout.version = 2}.
+\item \textbf{Manifests:} \f{streamer.artist.v1} (\f{artist.json}) and
+      \f{streamer.release.v1} (\f{release.json}). Their field sets did not
+      change in schema v2; only the directory names and the track filenames
+      they describe did.
+\item \textbf{Internal database:} \f{.streamer/library.db}, SQLite,
+      \f{PRAGMA user_version = 3}.
+\item \textbf{No migration:} Streamer has not shipped yet. Opening an older
+      database drops and recreates the catalog tables; an existing pre-v2
+      folder layout is not migrated and is not scanned. The manifests are the
+      source of truth and \f{streamer library scan} rebuilds the catalog from
+      them.
+\item \textbf{Why IDs:} artist names and release titles contain spaces,
+      accents, parentheses, slashes and other characters that are hostile to
+      filesystems, scripts and synchronisation tools. Path components therefore
+      contain only deterministic IDs (ASCII letters and digits); the original
+      names live in the JSON manifests and in the audio tags.
+\end{itemize}
+
+\section{Default library root and the XDG Music folder}
+The library root is \f{settings.download_dir} from \f{config.toml}. When
+that key is absent, each platform answers as follows:
+\begin{itemize}[nosep]
+\item \textbf{Android:} the application supplies the external Music directory
+      through \f{config::set_platform_dirs()} before any configuration is
+      read; on the test device this was \f{/storage/emulated/0/Music/streamer}.
+\item \textbf{Windows:} \f{\%USERPROFILE\%/Music}.
+\item \textbf{Linux / other POSIX:} the XDG user-dir convention, in this
+      order:
+  \begin{enumerate}[nosep]
+  \item \f{$XDG_MUSIC_DIR} if it is set and non-empty;
+  \item the \f{XDG_MUSIC_DIR} line of
+        \f{\$XDG_CONFIG_HOME/user-dirs.dirs} (default
+        \f{\$HOME/.config/user-dirs.dirs}); \f{$HOME} and \f{~}
+        are expanded;
+  \item the output of \f{xdg-user-dir MUSIC} when the helper is installed;
+  \item the hard-coded fallback \f{$HOME/Music}. The directory does not have
+        to exist yet; Streamer creates it when the first file is written.
+  \end{enumerate}
+\end{itemize}
+The configured directory is written explicitly into \f{config.toml} when the
+user saves settings; a missing key keeps following the rule above.
+
+\section{Identifier rules}
+\subsection{Tokens}
+Every directory or track stem that used to hold a name now holds a
+deterministic, case-preserving token made of ASCII letters and digits, with a
+lowercase namespace prefix written in camelCase style:
+\begin{longtable}{p{3.2cm}p{5.0cm}p{6.4cm}}
+\toprule
+Object & Token & Source \\
+\midrule
+Country tier & \f{<COUNTRY>} & sanitised account country code, e.g. \f{GB},
+\f{FR}, \f{US} (the only non-ID component; already short and alphanumeric). \\
+Artist directory & \f{artist<artist_id>} & Qobuz \f{artist/get} integer
+id, e.g. \f{artist116226}. \\
+Release directory & \f{release<album_id>} & Qobuz \f{album/get}
+alphanumeric id, e.g. \f{release0a1b2c3d4e5f6g7h8i9j0k}. \\
+Track stem & \f{track<track_id>} & Qobuz \f{track/get} integer id, e.g.
+\f{track9140031}; audio, \f{.lrc} and \f{.json} share this exact stem. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Encoding and fallbacks}
+\begin{itemize}[nosep]
+\item \textbf{Alphanumeric characters} \f{[A-Za-z0-9]} are copied unchanged
+      (case preserved). Normal Qobuz ids are alphanumeric, so the result is
+      just the namespace followed by the id, with no separator.
+\item \textbf{Any other byte} of an id (UTF-8 byte) is replaced by a hyphen
+      \f{-} followed by two lowercase hexadecimal digits
+      (for example \f{/} becomes \f{-2f}, a space becomes \f{-20}).
+      Because \f{-} never appears unescaped in a valid alphanumeric id,
+      this mapping is injective and safe on every filesystem.
+\item \textbf{Missing artist id} (\f{<= 0}): \f{artistUnknown} followed by
+      the first 8 lowercase hex digits of SHA-256 of the artist name (UTF-8).
+\item \textbf{Missing album id}: \f{releaseUnknown} followed by the first 8
+      lowercase hex digits of SHA-256 over \f{title + "\\n" +
+      version}.
+\item \textbf{Missing track id}: \f{trackUnknown} followed by the first 8
+      lowercase hex digits of SHA-256 of \f{"0"}.
+\item No Windows reserved name can occur because every token starts with
+      \f{artist}, \f{release} or \f{track}; there are no spaces,
+      dots, slashes, colons, Unicode or trailing dots.
+\item Collisions between different Qobuz ids cannot occur: the id is part of
+      the token and the escape is injective. Re-downloading the same id always
+      resolves to the same directory and files; there is no ``[id]'' collision
+      suffix any more.
+\end{itemize}
+
+\section{Directory tree}
+\begin{lstlisting}
+<root>/streamer-library.json
+<root>/<COUNTRY>/artist<artist_id>/artist.json
+<root>/<COUNTRY>/artist<artist_id>/vNNN_artist-photo.<ext>
+<root>/<COUNTRY>/artist<artist_id>/vNNN_artist-bio.html
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/release.json
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_release-artwork.<ext>
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_release-description.html
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/vNNN_booklet.pdf
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.<ext>
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.lrc
+<root>/<COUNTRY>/artist<artist_id>/release<album_id>/track<track_id>.json
+<root>/.streamer/library.db            (internal index, rebuildable)
+<root>/.streamer/library.db-wal / -shm (SQLite WAL sidecars, transient)
+\end{lstlisting}
+\f{.streamer/} holds only Streamer's internal SQLite catalog. A temporary
+\f{.streamer-tmp-<track_id>/} directory may exist inside a release while a
+track is being downloaded; it is removed after the transfer. It is not part of
+the format.
+
+\section{Root manifest: \f{streamer-library.json}}
+Written under the library root whenever a download records its country/account
+information. It is a single JSON object (2-space indentation, trailing newline
+via \f{write_json_file}). Fields:
+\begin{longtable}{p{3.5cm}p{11.0cm}}
+\toprule
+Field & Meaning \\
+\midrule
+\f{schema} & Always \f{"streamer.library.v2"}. \\
+\f{created_at}, \f{updated_at} & UTC ISO-8601
+(\f{YYYY-MM-DDTHH:MM:SSZ}). \\
+\f{generated_by} & Object: \f{app} (\f{"Streamer"}), \f{version}
+(Streamer version), \f{qobuz_protocol} and \f{qobuz_api_base}. \\
+\f{layout} & Object describing this format; see below. \\
+\f{security} & Object documenting authentication, token storage,
+request signing, download encryption and transport. It is informational; no
+secret is written into the library tree. \\
+\f{countries} & Object keyed by country code; each entry has
+\f{country}, optional \f{email}, \f{user_id} and \f{path}
+(\f{"GB/"}). \\
+\bottomrule
+\end{longtable}
+\noindent\f{layout} keys:
+\begin{itemize}[nosep]
+\item \f{version}: integer \f{2}.
+\item \f{country_directories}: \f{<country-code>/ (e.g. GB, FR, US)}.
+\item \f{artist_directories}: \f{artist<artist_id>/ (e.g. artist12345)}.
+\item \f{release_directories}: \f{artist<artist_id>/release<album_id>/ (...) }.
+\item \f{identifiers}: the complete token rule (prefixes, allowed
+      characters, \f{-XX} escaping, unknown-id fallback).
+\item \f{artist_files}: \f{artist.json, vNNN_artist-photo.<ext>, vNNN_artist-bio.html}.
+\item \f{release_files}: \f{release.json, vNNN_release-artwork.<ext>, vNNN_release-description.html, vNNN_booklet.pdf, track<track_id>.<ext>, track<track_id>.lrc, track<track_id>.json}.
+\item \f{versioning}: \f{vNNN} ascending, content-hash deduplicated,
+      never overwritten.
+\item \f{metadata}: full Qobuz metadata stays in the manifests; audio tags
+      carry only track-level fields.
+\item \f{lyrics}: \f{track<track_id>.lrc} and \f{track<track_id>.json},
+      same stem as the audio file.
+\item \f{catalog}: \f{.streamer/library.db} description.
+\item \f{database}: SQLite catalog version and schema summary
+      (\f{user_version=3}, tables, \f{view_library}, stored
+      \f{artists.rel_dir} and \f{albums.release_rel_dir}).
+\item \f{internal_structure}: \f{.streamer/} is only the catalog;
+      manifests are the source of truth and \f{streamer library scan} rebuilds
+      the catalog offline.
+\end{itemize}
+
+\section{Artist manifest: \f{artist.json}}
+Located at \f{<root>/<COUNTRY>/artist<artist_id>/artist.json}. It is rewritten
+on every release download for that artist and preserves prior content.
+\begin{longtable}{p{3.4cm}p{11.0cm}}
+\toprule
+Field & Meaning \\
+\midrule
+\f{schema} & \f{"streamer.artist.v1"}. \\
+\f{created_at}, \f{updated_at} & UTC ISO-8601 timestamps. \\
+\f{generated_by} & Same object as the root manifest. \\
+\f{artist_id} & Integer Qobuz artist id. \\
+\f{name} & Artist display name exactly as Qobuz returned it. \\
+\f{assets} & Object with arrays \f{photo[]} and \f{biography[]}. \\
+\f{releases} & Array of release index entries (one per release folder):
+\f{album_id}, \f{title}, optional \f{version}, \f{release_type},
+\f{product_type}, \f{release_date_original}, and \f{directory}
+(the release folder name, e.g. \f{releaseALB1}). \\
+\f{qobuz} & The complete raw Qobuz \f{artist/get} response, unchanged. \\
+\bottomrule
+\end{longtable}
+Asset entries (both photo and biography) have \f{version} (integer),
+\f{file} (relative filename), \f{sha256} (lowercase hex), plus optional
+metadata carried from the source: \f{source_url}, \f{role},
+\f{language}, \f{source}, \f{source_field}, \f{format}.
+Bios: if the API value already looks like HTML it is stored byte-for-byte; a
+plain-text biography or \f{information} field is HTML-escaped and wrapped
+in a minimal UTF-8 HTML document inside a \f{<pre>} element preserving line
+breaks.
+
+\section{Release manifest: \f{release.json}}
+Located at
+\f{<root>/<COUNTRY>/artist<artist_id>/release<album_id>/release.json}. It is
+Streamer's own manifest (not an official Qobuz file) and keeps the complete
+metadata so the audio tags do not repeat album-level fields.
+\begin{longtable}{p{3.4cm}p{11.0cm}}
+\toprule
+Field & Meaning \\
+\midrule
+\f{schema} & \f{"streamer.release.v1"}. \\
+\f{created_at}, \f{updated_at} & UTC ISO-8601 timestamps. \\
+\f{generated_by} & Same object as the root manifest. \\
+\f{album_id} & Qobuz album id (string); also the suffix of the folder name. \\
+\f{country} & Country tier (e.g. \f{"GB"}). \\
+\f{title}, optional \f{version} & Release title and version, unsanitised. \\
+\f{artist} & Primary artist display name. \\
+\f{release_type}, \f{product_type}, \f{release_date_original} & Present when Qobuz supplies them. \\
+\f{label}, \f{genre} & Names from the album metadata when present. \\
+\f{assets} & Object: \f{artwork[]}, \f{description[]}, \f{booklet[]}; each an array of asset entries (version, file, sha256 and optional source metadata such as \f{source_url}, \f{role}, \f{goody_id}, \f{name}, \f{format}). \\
+\f{track_list} & Optional paging object \f{total}, \f{limit}, \f{offset} copied from Qobuz's album tracks wrapper. \\
+\f{tracks} & Array of track objects, one per track (see below). \\
+\f{qobuz} & Complete raw Qobuz \f{album/get} response with only the duplicated \f{tracks} array removed; \f{track_list} retains the paging values. \\
+\f{raw_layout_note} & Human-readable explanation of the \f{qobuz} stripping rule. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Track object in \f{tracks[]}}
+\begin{longtable}{p{4.0cm}p{10.4cm}}
+\toprule
+Field & Meaning \\
+\midrule
+\f{id} & Integer Qobuz track id. \\
+\f{track_number}, \f{media_number} & Disc and track numbers when known. \\
+\f{title}, optional \f{version} & Track title and version, unsanitised. \\
+\f{composer}, \f{performer}, \f{performers} & Credits when present. \\
+\f{duration}, \f{isrc}, \f{parental_warning}, \f{has_lyrics} & Track metadata when present. \\
+\f{file} & Basename of the audio file, \f{track<track_id>.<ext>}, when downloaded. \\
+\f{format_id}, \f{quality} & Present with \f{file}: Qobuz format id and
+quality name. Format ids in use: \f{5} = \f{mp3}, \f{6} =
+\f{flac}, \f{7} = \f{flac-hi}, \f{27} = \f{flac-ultra}. \\
+\f{lyrics} & Present when lyrics were saved: \f{lrc} (basename
+\f{track<track_id>.lrc}), \f{json} (basename \f{track<track_id>.json}),
+\f{language}, \f{type}, \f{translation_langs[]}, \f{writers},
+\f{publishers[]}. \\
+\f{qobuz} & Complete raw Qobuz \f{track/get} response without its nested
+duplicate \f{album} object. \\
+\bottomrule
+\end{longtable}
+A track that has not been downloaded (for example a failed transfer) still has
+its metadata row but no \f{file}/\f{format_id}/\f{quality} fields.
+
+\subsection{Track files, lyrics and tags}
+\begin{itemize}[nosep]
+\item Audio is saved as \f{track<track_id>.<ext>} where \f{<ext>} comes
+      from the downloaded stream (\f{.m4a}, \f{.flac}, \f{.mp3},
+      \f{.ogg}; \f{.m4a} for the usual Qobuz DASH output).
+\item Lyrics use the exact same stem: \f{track<track_id>.lrc} is the
+      standard timed LRC (\f{[mm:ss.cc]} plus \f{[ti:]} / \f{[ar:]} /
+      \f{[by:]} headers) and \f{track<track_id>.json} is the complete raw
+      Qobuz lyrics document including translations, writers and publishers.
+      If a later lyrics lookup fails, the previous metadata and files are
+      preserved.
+\item Audio tags are deliberately restricted to track-level fields: title,
+      artist/performer, composer, track and disc number, ISRC, copyright,
+      credits/performers and explicit flag. Album-level fields (album title,
+      album artist, label, genre, dates, UPC, cover art, totals) live once in
+      \f{release.json}; they are not repeated in every track file.
+\end{itemize}
+
+\subsection{Versioned assets}
+Artist and release asset filenames use an ascending zero-padded prefix:
+\f{v001_artist-photo.jpg}, \f{v002_artist-photo.jpg}, \f{v001_release-artwork.jpg},
+\f{v001_release-description.html}, \f{v001_booklet.pdf}. Rules:
+\begin{enumerate}[nosep]
+\item New bytes are hashed with SHA-256. If an existing version for that kind
+      has the same hash, no new file is created and the existing entry is
+      reused.
+\item Otherwise the next version number is allocated (\f{scan_versioned_assets}),
+      the file is written atomically and the manifest entry records
+      \f{version}, \f{file}, \f{sha256} and available source metadata.
+      Existing versions are never overwritten; old versions stay on disk and
+      in the manifest arrays.
+\item To display artwork a consumer should pick the entry with the largest
+      \f{version} (or the highest \f{vNNN_} filename) in \f{assets.artwork}.
+\item Descriptions that already arrive as HTML are stored byte-for-byte; plain
+      text is wrapped in a UTF-8 HTML document with escaped text and preserved
+      line breaks.
+\item Booklets are PDF files downloaded from Qobuz goodies when available.
+\end{enumerate}
+
+\section{Internal SQLite catalog: \f{.streamer/library.db}}
+The catalog is an internal index, never the source of truth. It lives at
+\f{<root>/.streamer/library.db} and is rebuildable offline from the manifests
+with \f{library::scan(root, nullptr, false)} (CLI:
+\f{streamer library --root <root> scan --offline}). Connections set:
+\f{foreign_keys=ON}, WAL journal mode, \f{synchronous=NORMAL},
+\f{busy_timeout=5000}, in-memory temp store, 2 MiB page cache.
+\f{PRAGMA user_version} is \f{3}. On open, any different non-zero
+version is dropped and the schema recreated empty (there is no migration from
+pre-release versions).
+
+\subsection{Tables}
+\begin{longtable}{p{2.6cm}p{12.2cm}}
+\toprule
+Table & Columns (primary keys and foreign keys noted) \\
+\midrule
+\f{artists} & \f{id INTEGER PRIMARY KEY} (Qobuz artist id),
+\f{name TEXT NOT NULL}, \f{image_url}, \f{bio},
+\f{albums_count INTEGER}, \f{rel_dir TEXT} (artist directory relative
+to root, e.g. \f{GB/artist7}), \f{updated_at INTEGER NOT NULL}. \\
+\f{labels} & \f{id INTEGER PRIMARY KEY}, \f{name TEXT NOT NULL},
+\f{slug}. \\
+\f{genres} & \f{id INTEGER PRIMARY KEY}, \f{name TEXT NOT NULL},
+\f{slug}. \\
+\f{albums} & \f{id TEXT PRIMARY KEY} (Qobuz album id), \f{title TEXT
+NOT NULL}, \f{version}, \f{artist_id REFERENCES artists(id)},
+\f{label_id REFERENCES labels(id)}, \f{genre_id REFERENCES genres(id)},
+\f{upc}, \f{copyright}, \f{release_date_original},
+\f{release_date_stream}, \f{released_at INTEGER}, \f{duration},
+\f{tracks_count}, \f{media_count}, \f{product_type},
+\f{release_type}, \f{parental_warning}, \f{hires},
+\f{maximum_bit_depth}, \f{maximum_sampling_rate REAL},
+\f{maximum_channel_count}, \f{image_thumbnail}, \f{image_large},
+\f{image_max}, \f{country TEXT}, \f{release_rel_dir TEXT}
+(release directory relative to root, e.g. \f{GB/artist7/releaseALB1}),
+\f{updated_at INTEGER NOT NULL}. \\
+\f{tracks} & \f{id INTEGER PRIMARY KEY} (Qobuz track id),
+\f{album_id REFERENCES albums(id) ON DELETE CASCADE}, \f{title TEXT NOT
+NULL}, \f{version}, \f{isrc}, \f{track_number}, \f{media_number},
+\f{duration}, \f{performer_id REFERENCES artists(id)},
+\f{composer_id REFERENCES artists(id)}, \f{parental_warning},
+\f{copyright}, \f{maximum_bit_depth}, \f{maximum_sampling_rate},
+\f{maximum_channel_count}, \f{updated_at INTEGER NOT NULL}. \\
+\f{album_artists} & \f{album_id REFERENCES albums(id) ON DELETE
+CASCADE}, \f{artist_id REFERENCES artists(id)}, \f{role} (main/featured),
+primary key \f{(album_id, artist_id, role)}. \\
+\f{files} & \f{id INTEGER PRIMARY KEY AUTOINCREMENT}, \f{track_id
+INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE}, \f{rel_path TEXT
+NOT NULL UNIQUE} (relative to root, e.g.
+\f{GB/artist7/releaseALB1/track101.flac}), \f{format_id INTEGER NOT NULL},
+\f{quality TEXT NOT NULL}, \f{country TEXT}, \f{bytes INTEGER},
+\f{mtime INTEGER}, \f{downloaded_at INTEGER NOT NULL}. \\
+\f{assets} & \f{id INTEGER PRIMARY KEY AUTOINCREMENT}, \f{kind TEXT
+NOT NULL} (\f{cover}, \f{description}, \f{booklet}, \f{lyrics},
+\f{artist_image}, \f{artist_bio}, \f{artist_manifest},
+\f{release_manifest}), \f{album_id REFERENCES albums(id) ON DELETE
+CASCADE}, \f{artist_id INTEGER REFERENCES artists(id)}, \f{rel_path
+TEXT NOT NULL UNIQUE}, \f{bytes INTEGER}. \\
+\bottomrule
+\end{longtable}
+Indexes: \f{tracks_album(tracks.album_id)},
+\f{files_track(files.track_id)},
+\f{assets_album_kind(assets.album_id, assets.kind)},
+\f{albums_updated(albums.updated_at)}.
+
+\subsection{View \f{view_library}}
+Joins \f{files}, \f{tracks}, \f{albums}, \f{artists},
+\f{labels} and \f{genres}. Columns: \f{rel_path}, \f{quality},
+\f{format_id}, \f{country}, \f{track_id}, \f{track_number},
+\f{media_number}, \f{track_title}, \f{duration}, \f{isrc},
+\f{album_id}, \f{album_title}, \f{album_version},
+\f{release_date_original}, \f{maximum_bit_depth},
+\f{maximum_sampling_rate}, \f{artist_name}, \f{label_name},
+\f{genre_name}. One row per downloaded audio file (lyrics and other assets
+are in \f{assets}, not in the view).
+
+\subsection{Writing, scanning and deleting}
+\begin{itemize}[nosep]
+\item \textbf{Download write path:} the downloader writes the manifests and
+      files first, then records the release in one transaction
+      (\f{record_release}) with explicit track ids and file records, plus
+      artist assets (\f{record_artist_assets}). The catalog failure is
+      logged and does not lose a finished download.
+\item \textbf{Scan (\f{library::scan}):} walks the root, skips
+      \f{.streamer/}, processes every directory containing \f{artist.json} or
+      \f{release.json}, and reconstructs artists, albums, tracks, files and
+      assets from the manifests and files on disk. It adopts audio files that
+      were missing from the catalog, updates changed sizes, removes rows whose
+      files vanished and removes stale asset rows. Files outside manifests are
+      counted as \f{unknown} (never guessed). A dry run reports the same
+      counts without writing.
+\item \textbf{Delete (\f{library::delete_album}):} lists the album's files
+      and assets, unlinks exactly those paths (never \f{remove_all}), removes
+      the row and cascades tracks/files/assets in one transaction, removes the
+      release entry from the parent \f{artist.json}, and removes empty
+      directories upward until a non-empty directory or the root. A stray file
+      the catalog never listed survives and keeps its directory alive. Deletion
+      is two-step in the controller (\f{request_delete} then
+      \f{confirm_delete}); \f{dry_run} reports the counts without
+      touching disk.
+\item \textbf{Lost catalog:} \f{catalog_looks_lost(root)} is true when a
+      country/content directory exists but \f{files} is empty, which lets the
+      interface tell the user to run \f{streamer library scan}.
+\end{itemize}
+
+\section{Consumption contract for a music player or other tool}
+\subsection{Reading a library}
+\begin{enumerate}[nosep]
+\item Determine the library root (configured \f{download_dir}, or the default
+      music folder rule in section 2).
+\item Recurse through country directories. For every directory containing
+      \f{release.json}, read it as a release manifest. Never parse the folder
+      name for a title; use \f{release.json} (and \f{tracks[].qobuz} /
+      audio tags) for display names.
+\item Validate \f{schema}; known values are \f{streamer.library.v2} on
+      the root manifest, \f{streamer.artist.v1} and
+      \f{streamer.release.v1}. Reject or warn on an unknown major schema.
+\item Tracks are ordered by \f{media_number} (disc, default 1) then
+      \f{track_number}. A track with a \f{file} field has audio at
+      \f{releaseDir/track<id>.<ext>} (the \f{file} field already gives the
+      basename). A track with a \f{lyrics} object has \f{lrc} and/or
+      \f{json} basenames next to the audio; prefer \f{.lrc} for timed display.
+\item Artwork: choose the highest \f{version} in
+      \f{assets.artwork}. Description and booklet are the highest versions
+      in \f{assets.description} and \f{assets.booklet}. Artist photo and
+      biography come from \f{artist.json} \f{assets.photo}/\f{biography}.
+\item The internal SQLite catalog is optional for a music player: opening it
+      read-only gives fast queries (\f{view_library}, \f{albums},
+      \f{files}), but manifests are authoritative and the catalog can be
+      deleted and rebuilt at any time.
+\end{enumerate}
+
+\subsection{Path construction (same rule Streamer writes)}
+\begin{lstlisting}[language=C++]
+// Qobuz ids are alphanumeric; escape any other byte as -XX (two hex digits).
+std::string id_component(const std::string& prefix, const std::string& raw) {
+    static const char* hex = "0123456789abcdef";
+    std::string out = prefix;
+    for (unsigned char c : raw) {
+        if (std::isalnum(c)) out += char(c);
+        else { out += '-'; out += hex[c >> 4]; out += hex[c & 15]; }
+    }
+    return out;
+}
+artistDir  = root / country / id_component("artist",  std::to_string(artist_id));
+releaseDir = artistDir / id_component("release", album_id);
+trackStem  = id_component("track", std::to_string(track_id));
+audio      = releaseDir / (trackStem + extension_from_format);
+```
+\f{std::isalnum} here must be ASCII-only (use an explicit ASCII test in
+other languages/locales); letters keep their case.
+
+\subsection{Minimal JSON shapes}
+\begin{lstlisting}
+// streamer-library.json (abridged)
+{
+  "schema": "streamer.library.v2",
+  "layout": {
+    "version": 2,
+    "country_directories": "<country-code>/ (e.g. GB, FR, US)",
+    "artist_directories": "artist<artist_id>/ (e.g. artist12345)",
+    "release_directories": "artist<artist_id>/release<album_id>/ ...",
+    "identifiers": "deterministic camelCase tokens: artist<artist_id>, ...",
+    "release_files": "release.json, vNNN_release-artwork.<ext>, ..., track<track_id>.<ext>, track<track_id>.lrc, track<track_id>.json",
+    "database": "SQLite, PRAGMA user_version=3; ..."
+  },
+  "generated_by": { "app": "Streamer", "version": "0.1.0", "qobuz_protocol": "...", "qobuz_api_base": "..." },
+  "security": { "...": "..." },
+  "countries": { "GB": { "country": "GB", "path": "GB/", "email": "...", "user_id": "..." } }
+}
+// artist.json (abridged)
+{
+  "schema": "streamer.artist.v1",
+  "artist_id": 7, "name": "Tester",
+  "releases": [ { "album_id": "ALB1", "title": "Release", "directory": "releaseALB1" } ],
+  "assets": { "photo": [], "biography": [] },
+  "qobuz": { "...": "raw artist/get response" }
+}
+// release.json (abridged)
+{
+  "schema": "streamer.release.v1",
+  "album_id": "ALB1", "country": "GB", "title": "Release", "artist": "Tester",
+  "assets": {
+    "artwork": [ { "version": 1, "file": "v001_release-artwork.jpg", "sha256": "..." } ],
+    "description": [], "booklet": []
+  },
+  "tracks": [ {
+    "id": 101, "track_number": 1, "media_number": 1, "title": "Track",
+    "file": "track101.flac", "format_id": 6, "quality": "flac",
+    "lyrics": { "lrc": "track101.lrc", "json": "track101.json", "language": "en" },
+    "qobuz": { "...": "raw track/get response without album" }
+  } ],
+  "qobuz": { "...": "raw album/get response without tracks" }
+}
+\end{lstlisting}
+
+\section{Change log}
+\begin{itemize}[nosep]
+\item 2027-01-02: layout v2 replaces \f{<Artist>/<Release>/<track> - <title>}
+      with ID-addressed \f{artist<id>/release<album_id>/track<track_id>};
+      \f{track<track_id>.lrc} and \f{track<track_id>.json} share the audio stem; root manifest schema
+      becomes \f{streamer.library.v2}; SQLite schema becomes
+      \f{user_version=3} with \f{artists.rel_dir},
+      \f{albums.country} and \f{albums.release_rel_dir} and no
+      pre-release migration; default Linux music directory follows XDG user
+      dirs with a \f{$HOME/Music} fallback. Artist/release manifest field sets
+      are unchanged.
+\end{itemize}
+\end{document}

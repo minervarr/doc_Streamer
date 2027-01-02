@@ -161,3 +161,58 @@ Before/after set completed: the ``before'' captures (built from the commits prec
 Long press on the phone: holding a library tile for 450 ms without moving more than 32 px selects just that album and opens the actions menu (the same menu as the Actions button); it lives in the phone's \texttt{gui\_main.cc} because it is a gesture, not a capability, so the parity list is unchanged. While a hold is pending the loop keeps drawing so it can time itself. Verified on the device only as far as: the build installs, starts, and a long press on the empty library does not crash; it was not exercised on a real album tile because the phone's library is empty (a real library needs downloaded albums).
 
 Third spacing pass: remaining paddings of 0.4 and 0.6 of \texttt{rowH} outside text calls now use \texttt{theme::pad} (33 lines) in the interface copies, except in the Downloads screen, where the same change made titles touch the row buttons and was reverted (the row geometry there is tied to the button width, not a padding). Verified on the 10 captures: only a few text lines moved by a few pixels. Paddings that are tied to a control's own size are not expressed through the scale on purpose.
+
+\section{Desktop polish in portrait windows (2027-01-02)}
+A vertical (portrait) desktop window used to fall back to phone-like chrome and
+huge controls: \texttt{rowH} was derived from the smaller window dimension
+without a ceiling, so a 900x1400 window gave 63 px rows, giant segmented
+buttons, no sidebar, no selection panel and a results table that dropped
+columns instead of scrolling. The Linux desktop interface now behaves as a
+desktop in every window shape:
+\begin{itemize}[nosep]
+\item \texttt{rowH} is clamped to a desktop range (20--34 px), so rows,
+buttons, fields and captions stay compact in portrait windows.
+\item The left navigation sidebar is always present unless collapsed with the
+\texttt{<} button at its top; collapsed, a slim rail with a \texttt{>} button
+restores it. The content area then gets the full width.
+\item The search selection panel is collapsed by default and toggled with the
+\textbf{Selection} button in the search row (it shows the selected count). When
+open it keeps the full summary, per-item removal, quality buttons and the
+Download button; when collapsed, a compact bottom strip shows
+``N selected \(\cdot\) time \(\cdot\) size'' and a Download button only while
+something is selected.
+\item The search row is one thin row: field, compact content-sized Filters
+button (active counter), Search button and Selection toggle, all with the same
+gap. The type picker is plain text with an accent underline instead of a row
+of filled buttons. The region picker moved into the floating Filters window
+(alongside Length/Years/Quality/Content) so nothing but tabs and active chips
+sits above the results.
+\item The results table keeps all thirteen columns at a readable natural width
+(natural width \(=\) weight \(\times\) 3.6 \(\times\) rowH, grown to fill a wider
+table) and scrolls horizontally instead of dropping columns. Shift+wheel
+scrolls sideways; a draggable horizontal scrollbar sits below the rows. Vertical
+scrolling clamps to the real table body, and column resize, sort indicators,
+hover-reveal popup and header hits account for the horizontal scroll offset.
+\item Library header: title and summary (\texttt{N albums \(\cdot\) size
+\(\cdot\) selected}) sit in row 1 on the left with content-sized Refresh /
+Select all / Clear / Delete buttons on the right; row 2 holds the filter field,
+content-sized Title/Artist/Size sort buttons and the List/Grid toggle. The
+large gap between the summary and the filter row is gone; the summary is
+truncated before the buttons instead of touching them.
+\item The library Actions button is removed. The actions menu opens from a
+right-click on a tile or list row (desktop; the phone keeps long press), which
+selects that album and anchors the menu at the pointer. The menu is drawn
+through the front shape layer so album artwork (drawn in the foreground image
+layer) can no longer cover the panel or its hover highlight; labels remain in
+the text pass above everything.
+\item \texttt{LibraryOpenFolder} and \texttt{LibraryPlay} now work on the
+Linux host: \texttt{LinuxHost::openUrl} accepts \texttt{file://} paths (and
+falls back to \texttt{gio open}), and Play opens the first audio file of the
+release (sorted by its \texttt{track<id>} filename) instead of the folder.
+\item Captures: \texttt{streamer\_gui\_capture} gained \texttt{--no-sidebar},
+\texttt{--selection-panel} and \texttt{--library-menu N} for headless review of
+these states. Verified at 900x1400 and 1280x720.
+\end{itemize}
+The palette is unchanged (black background, grey panels/tracks, green accent,
+red danger). The phone layout and the stored library format are separate
+changes; the library format is specified in \texttt{LIBRARY\_FORMAT.tex}.
