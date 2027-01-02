@@ -252,3 +252,43 @@ The renderer continues to be vsync-paced when it does draw; the change is that
 idle and non-visual pointer motion produce no frames at all. Verified with the
 headless selftest for the hover-change predicate and the existing capture
 suite (\texttt{ctest} 5/5).
+
+\section{Download strip and detailed Downloads screen (2027-01-02)}
+The compact download bar used to draw the current job's bytes, so finishing an
+album filled the bar and starting a single reset it to grey. It now shows one
+aggregate over the whole queue: each job is weighted by its track count when
+known (one when unknown), done jobs count fully, the running job contributes its
+bytes fraction, failed jobs keep only their partial tracks and are never drawn
+as 100\,\% complete, and waiting jobs count zero. The strip shows the queue
+state, aggregate percentage, track total, speed, failure count, and on its
+second line the active item plus ``Track N of M $\cdot$ title'' for a
+multi-track release. It is clickable on every other screen and opens the
+detailed Downloads screen; it is hidden there because that screen owns the
+summary.
+
+The presenter queue tracks the current track number and title
+(\code{dl::Progress::current\_track/current\_track\_title}, built from the
+release manifest before transfers start) and per-job \code{tracks\_done /
+tracks\_total} persisted after the job finishes. \code{QueueSnapshot} exposes
+aggregate tracks, estimated total bytes and \code{fraction()} /
+\code{running\_fraction()}. Single-track downloads now use the track title as
+the meter label instead of the album title. The queue item carries artist and
+track count, populated from the search selection and library re-download.
+
+Downloads screen: overview panel with running/waiting/done/failed counts,
+aggregate percentage and bar, track progress, estimated size, current item and
+current track with bytes/speed/ETA; scrollable row list (wheel/touch drag, Esc
+returns to the top) with per-row artist, type, track count, estimated size,
+multi-line running row (track line, bar, stats) and red error text. The
+download strip is drawn via the shared \code{draw\_download\_strip} helper and
+the screen via \code{draw\_downloads} in the Linux and Android copies of
+\code{gui/src/downloads\_view.cc}.
+
+Scene changes (\code{changeScreen}/\code{resetSceneState} in \code{gui\_main.cc})
+clear the previous frame's hit rects, hover targets, scroll offsets, table drag
+and ghost popup, library context menu, focused field and IME binding before the
+next screen draws, and dispatch stops at the first navigation hit. This fixes
+clicks landing on a table or button from the scene that was just left (the hit
+lists are matched against the previous frame's geometry). The headless capture
+tool gained \code{--demo-running} to leave one mixed album/track queue running
+for screenshots; verified at 1600x1000 and 720x1640.
