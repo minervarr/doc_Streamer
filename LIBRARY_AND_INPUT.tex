@@ -21,7 +21,11 @@ metadata, versioned assets, HTML descriptions, booklets, and
 \code{track<track\_id>} audio/lyrics files. The complete schema, identifier
 rules and consumption contract are in \code{LIBRARY\_FORMAT.tex}; the default
 Linux music directory follows the XDG user-dir convention with a
-\code{\$HOME/Music} fallback.
+\code{\$HOME/Music} fallback. Android is pinned to the same backend and writes
+the same ID-addressed tree to shared storage
+\code{/storage/emulated/0/Music/streamer} (visible in the Android Files app;
+SQLite catalog in hidden \code{.streamer/library.db}); a missing catalog is
+rebuilt automatically from manifests. Details: \code{LIBRARY\_FORMAT.tex}.
 \item Linux gets native Wayland \code{text-input-unstable-v3} support, so
 Fcitx5 (and IBus/compositor input methods) work in Streamer: Spanish
 \code{ñ}, pinyin composition with pre-edit/candidate popup, and the user's

@@ -50,7 +50,11 @@ that key is absent, each platform answers as follows:
 \begin{itemize}[nosep]
 \item \textbf{Android:} the application supplies the external Music directory
       through \f{config::set_platform_dirs()} before any configuration is
-      read; on the test device this was \f{/storage/emulated/0/Music/streamer}.
+      read: \f{<external-storage>/Music/streamer}, where external storage is
+      \f{Environment.getExternalStorageDirectory()} (normally
+      \f{/storage/emulated/0}), so the default library root is
+      \f{/storage/emulated/0/Music/streamer}. See the Android storage section
+      below for the exact tree, permissions and database access.
 \item \textbf{Windows:} \f{\%USERPROFILE\%/Music}.
 \item \textbf{Linux / other POSIX:} the XDG user-dir convention, in this
       order:
@@ -67,6 +71,106 @@ that key is absent, each platform answers as follows:
 \end{itemize}
 The configured directory is written explicitly into \f{config.toml} when the
 user saves settings; a missing key keeps following the rule above.
+
+\section{Android storage, Files app and the database}
+\subsection{Where everything is written}
+On Android the library lives in \textbf{shared external storage}, not in the
+app-private sandbox, so it survives uninstall/reinstall and is visible to file
+managers and USB/adb:
+\begin{lstlisting}
+/storage/emulated/0/Music/streamer/                 library root (download_dir)
+  streamer-library.json                            root manifest (schema v2)
+  streamer-backup.db                               written by Settings > Back Up
+  streamer-library.txt                             written by Settings > Name List
+  GB/
+    artist116226/
+      artist.json                                  full raw artist metadata + name
+      v001_artist-photo.jpg
+      v001_artist-bio.html
+      release0a1b2c3d4e5f6g7h8i9j0k/
+        release.json                               full album/track metadata
+        v001_release-artwork.jpg
+        v001_release-description.html
+        v001_booklet.pdf
+        track9140031.m4a                           audio: track<track_id>.<ext>
+        track9140031.lrc                           timed lyrics (same stem)
+        track9140031.json                          raw Qobuz lyrics document
+  .streamer/                                       hidden folder
+    library.db                                     SQLite catalog, user_version=3
+    library.db-wal, library.db-shm                 transient SQLite sidecars
+\end{lstlisting}
+The path is set in \f{gui/src/os/android_main.cc} as
+\f{Environment.getExternalStorageDirectory() + "/Music/streamer"}; the
+fallback when the platform returns an empty string is
+\f{/storage/emulated/0/Music/streamer}. \f{config::set_platform_dirs()} passes
+this as the default download directory and the app's private
+\f{internalDataPath} as the config directory. Saving Settings writes an
+explicit \f{download_dir} into \f{config.toml}; the Android host has no native
+folder picker (\f{pickDirectory} answers empty), so the field is edited as
+text.
+
+\subsection{File-explorer visibility and permissions}
+\begin{itemize}[nosep]
+\item The app declares \f{MANAGE_EXTERNAL_STORAGE} (plus
+      \f{READ/WRITE_EXTERNAL_STORAGE} for API <= 29). On first run Android
+      asks for \emph{All files access}; without it the tree cannot be created.
+      Because of this permission the app is sideload-only (not Play Store).
+\item In the system Files app the library is under
+      \textbf{Internal storage > Music > streamer}. Raw artist names and
+      release titles are \emph{not} folder names: folders are the ID tokens
+      (\f{artist...}, \f{release...}) and files are \f{track<id>.<ext>};
+      names are shown by any player that reads \f{release.json} or the audio
+      tags.
+\item \f{.streamer/} starts with a dot, so many Android file managers hide it
+      by default. Enable ``show hidden files'' (or use a file manager with
+      root/hidden-file display, or adb) to see \f{library.db}. The manifest,
+      artwork, description, booklet and audio files are ordinary visible files
+      inside the release folder.
+\item Audio files are real files under the shared Music collection; some
+      gallery/music apps only pick them up after a media scan, but Streamer
+      itself reads the manifests/catalog directly and does not depend on
+      MediaStore.
+\end{itemize}
+
+\subsection{Private app files (not in the file explorer)}
+The config directory is \f{app->activity->internalDataPath}, normally
+\f{/data/user/0/io.nava.streamer/files/} for the release application id
+(\f{io.nava.streamer.tmp} was used only for the temporary test install). It is
+app-private, wiped on uninstall, and not visible in a normal file manager:
+\begin{itemize}[nosep]
+\item \f{config.toml}: accounts, tokens, quality, language, \f{download_dir}
+      and other settings.
+\item \f{history.db}: download history.
+\item \f{cacert.pem}: CA bundle extracted from the APK for libcurl.
+\item \f{app_shell} state/log files.
+\end{itemize}
+The one-file backup (\f{streamer-backup.db}) and readable listing
+(\f{streamer-library.txt}) are deliberately written \emph{beside the library}
+on Android (in \f{/storage/emulated/0/Music/streamer/}), so they can be copied
+off the phone with a file manager or USB. The backup contains auth tokens and
+the settings; treat it as private. Restore reads the backup from that same
+folder.
+
+\subsection{Database recovery and access}
+\f{.streamer/library.db} is only an index and is rebuilt from the manifests
+automatically: \code{library::scan()} runs inside
+\f{LibraryController::reload()} when the catalog is missing/empty but content
+folders exist (this matters on Android because the developer CLI \f{streamer}
+is not shipped there). Deleting \f{.streamer/} is therefore safe; the next
+time the Library screen opens, the catalog is recreated from
+\f{artist.json}/\f{release.json}. To inspect or copy the database from a
+computer:
+\begin{lstlisting}
+adb shell ls -la /storage/emulated/0/Music/streamer/.streamer/
+adb pull /storage/emulated/0/Music/streamer/.streamer/library.db .
+sqlite3 library.db "SELECT rel_path, quality, format_id FROM view_library;"
+sqlite3 library.db "PRAGMA user_version;"     -- 3
+\end{lstlisting}
+On a debuggable build the private config can be reached with
+\f{adb shell run-as io.nava.streamer ls files} (or the temporary test id);
+the release build's private directory requires root. A backup file
+(\f{streamer-backup.db}) is a SQLite database too and can be opened with
+\f{sqlite3} on a computer.
 
 \section{Identifier rules}
 \subsection{Tokens}
@@ -402,8 +506,12 @@ are in \f{assets}, not in the view).
       \f{confirm_delete}); \f{dry_run} reports the counts without
       touching disk.
 \item \textbf{Lost catalog:} \f{catalog_looks_lost(root)} is true when a
-      country/content directory exists but \f{files} is empty, which lets the
-      interface tell the user to run \f{streamer library scan}.
+      country/content directory exists but \f{files} is empty.
+      \f{LibraryController::reload()} then calls \f{library::scan()} itself and
+      reloads the album list, so losing \f{.streamer/} recovers on every
+      platform (including Android, where the developer CLI is not present);
+      the ``run streamer library scan'' message remains only if the rebuild
+      still yields no albums.
 \end{itemize}
 
 \section{Consumption contract for a music player or other tool}
@@ -507,6 +615,9 @@ other languages/locales); letters keep their case.
       \f{albums.country} and \f{albums.release_rel_dir} and no
       pre-release migration; default Linux music directory follows XDG user
       dirs with a \f{$HOME/Music} fallback. Artist/release manifest field sets
-      are unchanged.
+      are unchanged; Android is pinned to the same backend commit (its
+      Library screen now rebuilds a missing catalog from manifests
+      automatically), and its shared-storage tree can be read directly in the
+      Files app or over adb.
 \end{itemize}
 \end{document}
