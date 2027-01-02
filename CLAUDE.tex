@@ -107,6 +107,16 @@
 \begin{document}
 
 \begin{quote}
+\textbf{UPDATE 2027-01-02.} Streamer now embeds the current QobuzApi surface
+(official Android 10.4.0.0 credentials, OAuth login with refresh tokens,
+DASH \texttt{file/url} downloads, typed album/artist extras and bounded
+\texttt{cdn\_get}). \texttt{login} takes e-mail/password (or token); country
+is filled from the account and refresh tokens are persisted. The Linux and
+Android interfaces no longer ask for app id/app secret and no longer expose
+the legacy requests-per-minute setting. See \texttt{LOGIN\_EMAIL\_PASSWORD.tex}.
+\end{quote}
+
+\begin{quote}
 \textbf{UPDATE 2026-12-26 (read first; see \texttt{ESTRUCTURA.tex}).} The Android repo no longer lives inside \texttt{src\_Streamer}: \texttt{src\_android\_Streamer} contains \texttt{src\_Streamer} as a submodule. \texttt{src\_Streamer/android}, \texttt{packaging/windows}, \texttt{first\_party/KawusapiCC}, \texttt{scripts/}, \texttt{src/main.cpp} and \texttt{gui/tools/capture} are gone from \texttt{src\_Streamer}: the Qobuz library is \texttt{third\_party/src\_QobuzApi} (flattened: \texttt{add\_subdirectory(third\_party/src\_QobuzApi)}, no \texttt{/core}), the CLI is \texttt{test\_Streamer/cli/main.cpp}, the capture tool \texttt{test\_Streamer/tools/capture}, scripts \texttt{test\_Streamer/scripts/}. Desktop builds go through \texttt{test\_Streamer} (binaries: \texttt{build/streamer}, \texttt{build/program/gui/streamer\_gui}). The text below keeps the old paths.
 \end{quote}
 
